@@ -1,0 +1,229 @@
+/**
+ * 목록형 대시보드 템플릿 (다크 테마)
+ *
+ * 제목 + 필터 칩 줄 + 행 목록 구조예요. 각 행은
+ * 이름 / 설명 / 상태(점 + 라벨 + 보조값) / 배지 / 코드값 / 분류값 / 시간 / 아바타 열로 되어 있어요.
+ *
+ * 사용 예:
+ *   import DomainTemplate, { noticeToRow } from "@/app/dashboard/domain/domain-template";
+ *   import { noticeData } from "@/data/schema";
+ *
+ *   <DomainTemplate
+ *     title="공지 분류"
+ *     filters={[{ label: "Board", value: "본사 공지사항" }]}
+ *     rows={noticeData.items.map(noticeToRow)}
+ *   />
+ */
+import type { NoticeItem } from "@/data/schema";
+
+/** 상태 점 색 */
+export type RowStatusTone = "success" | "error" | "warning" | "neutral";
+
+/** 필터 칩 하나 (예: Author mine6753) */
+export interface DomainFilter {
+  label: string;
+  value: string;
+}
+
+/** 목록의 한 행 */
+export interface DomainRow {
+  /** React key로 쓰는 고유값 */
+  id: string | number;
+  /** 첫 번째 열 (굵은 이름) */
+  name: string;
+  /** 두 번째 열 (설명, 길면 말줄임) */
+  description: string;
+  /** 상태 점 + 라벨 (예: Ready, Error) */
+  status: { label: string; tone: RowStatusTone; detail?: string };
+  /** 배지 (highlight면 파란 배지, 아니면 테두리 배지) */
+  badge?: { label: string; highlight?: boolean };
+  /** 고정폭 글꼴로 보이는 코드값 (예: 커밋 해시) */
+  code?: string;
+  /** 분류값 (예: 브랜치 이름) */
+  tag?: string;
+  /** 오른쪽 시간 표시 (예: 2m ago) */
+  time?: string;
+  /** 아바타 대신 보일 글자 (보통 한 글자) */
+  avatar?: string;
+}
+
+export interface DomainTemplateProps {
+  title: string;
+  filters?: DomainFilter[];
+  rows: DomainRow[];
+  /** 행이 없을 때 보일 문구 */
+  emptyMessage?: string;
+}
+
+const toneClass: Record<RowStatusTone, string> = {
+  success: "bg-emerald-400",
+  error: "bg-red-500",
+  warning: "bg-amber-400",
+  neutral: "bg-neutral-500",
+};
+
+function FilterIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M2 4h12M4.5 8h7M7 12h2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CodeIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="8" cy="8" r="2.5" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M1 8h4.5M10.5 8H15" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function TagIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="4.5" cy="3.5" r="1.5" stroke="currentColor" strokeWidth="1.3" />
+      <circle cx="4.5" cy="12.5" r="1.5" stroke="currentColor" strokeWidth="1.3" />
+      <circle cx="11.5" cy="5.5" r="1.5" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M4.5 5v6M11.5 7c0 3-7 2-7 4" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  );
+}
+
+function Badge({ label, highlight }: { label: string; highlight?: boolean }) {
+  return (
+    <span
+      className={
+        highlight
+          ? "inline-flex items-center gap-1.5 rounded-full bg-blue-600/25 px-2.5 py-0.5 text-xs font-medium text-blue-400"
+          : "inline-flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-0.5 text-xs font-medium text-neutral-200"
+      }
+    >
+      <span
+        className={`h-2 w-2 rounded-full ${highlight ? "bg-blue-500" : "border border-neutral-400"}`}
+        aria-hidden="true"
+      />
+      {label}
+    </span>
+  );
+}
+
+export default function DomainTemplate({
+  title,
+  filters = [],
+  rows,
+  emptyMessage = "표시할 항목이 없어요.",
+}: DomainTemplateProps) {
+  return (
+    <section className="rounded-xl bg-black p-5 text-white">
+      <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-sm font-medium">
+          <FilterIcon />
+          Add Filter
+        </span>
+        {filters.map((f) => (
+          <span
+            key={`${f.label}-${f.value}`}
+            className="rounded-full border border-dashed border-white/20 px-3 py-1.5 text-sm text-neutral-400"
+          >
+            {f.label} {f.value}
+          </span>
+        ))}
+      </div>
+
+      <ul className="mt-4 divide-y divide-white/10 overflow-hidden rounded-lg border border-white/10">
+        {rows.length === 0 && <li className="px-4 py-8 text-center text-sm text-neutral-400">{emptyMessage}</li>}
+        {rows.map((row) => (
+          <li
+            key={row.id}
+            className="grid grid-cols-[10rem_minmax(0,1fr)_8rem_8rem_6rem_12rem_5rem_1.5rem] items-center gap-4 px-4 py-3 text-sm hover:bg-white/[0.03]"
+          >
+            <span className="truncate font-semibold">{row.name}</span>
+            <span className="truncate text-neutral-200">{row.description}</span>
+            <span className="flex items-center gap-2">
+              <span className={`h-2 w-2 shrink-0 rounded-full ${toneClass[row.status.tone]}`} aria-hidden="true" />
+              <span className="font-medium">{row.status.label}</span>
+              {row.status.detail && <span className="text-neutral-400">{row.status.detail}</span>}
+            </span>
+            <span>{row.badge && <Badge {...row.badge} />}</span>
+            <span className="flex items-center gap-1.5 font-mono text-neutral-300">
+              {row.code && (
+                <>
+                  <CodeIcon />
+                  {row.code}
+                </>
+              )}
+            </span>
+            <span className="flex min-w-0 items-center gap-1.5 font-mono text-neutral-300">
+              {row.tag && (
+                <>
+                  <TagIcon />
+                  <span className="truncate">{row.tag}</span>
+                </>
+              )}
+            </span>
+            <span className="text-right text-neutral-400">{row.time}</span>
+            <span
+              className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-pink-500 text-[10px] font-semibold"
+              aria-hidden="true"
+            >
+              {row.avatar}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** data/schema.ts 의 공지 한 건을 템플릿 행으로 바꿔요 */
+export function noticeToRow(item: NoticeItem): DomainRow {
+  return {
+    id: item.id,
+    name: item.category_name,
+    description: item.title,
+    status: item.review_required
+      ? { label: "검토 필요", tone: "warning", detail: item.confidence.toFixed(2) }
+      : { label: "분류 완료", tone: "success", detail: item.confidence.toFixed(2) },
+    badge: { label: item.board, highlight: item.board === "본사 공지사항" },
+    code: String(item.id),
+    tag: item.original_category,
+    avatar: item.category_id.slice(-2),
+  };
+}
+
+/** 화면 확인용 샘플 행 */
+export const sampleRows: DomainRow[] = [
+  {
+    id: 1,
+    name: "ediya_practice",
+    description: "app/dashboard/domain 폴더 추가",
+    status: { label: "Ready", tone: "success", detail: "13s" },
+    badge: { label: "Production", highlight: true },
+    code: "2ff67f9",
+    tag: "main",
+    time: "2m ago",
+  },
+  {
+    id: 2,
+    name: "ediya_practice",
+    description: "data.json 데이터 스키마 추가",
+    status: { label: "Ready", tone: "success", detail: "10s" },
+    badge: { label: "Preview" },
+    code: "f1671e7",
+    tag: "feature/schema",
+    time: "5m ago",
+  },
+  {
+    id: 3,
+    name: "sample-app",
+    description: "initial commit",
+    status: { label: "Error", tone: "error", detail: "5s" },
+    badge: { label: "Production" },
+    code: "5dd3da9",
+    tag: "main",
+    time: "5/17/24",
+  },
+];

@@ -133,12 +133,12 @@ export default function DomainTemplate({
         ))}
       </div>
 
-      <ul className="mt-4 divide-y divide-white/10 overflow-hidden rounded-lg border border-white/10">
+      <ul className="mt-4 divide-y divide-white/10 overflow-x-auto rounded-lg border border-white/10">
         {rows.length === 0 && <li className="px-4 py-8 text-center text-sm text-neutral-400">{emptyMessage}</li>}
         {rows.map((row) => (
           <li
             key={row.id}
-            className="grid grid-cols-[10rem_minmax(0,1fr)_8rem_8rem_6rem_12rem_5rem_1.5rem] items-center gap-4 px-4 py-3 text-sm hover:bg-white/[0.03]"
+            className="grid min-w-[56rem] grid-cols-[8rem_minmax(0,1fr)_8rem_8.5rem_5.5rem_8rem_auto_1.5rem] items-center gap-4 px-4 py-3 text-sm hover:bg-white/[0.03]"
           >
             <span className="truncate font-semibold">{row.name}</span>
             <span className="truncate text-neutral-200">{row.description}</span>

@@ -3,7 +3,7 @@
 /**
  * 전역 사이드바 (다크 테마)
  *
- * 상단 제목, 검색창(F 키로 포커스), 섹션별 메뉴 목록, 하단 사용자 영역으로 되어 있어요.
+ * 상단 워크스페이스 + 배지, 검색창(F 키로 포커스), 섹션별 메뉴 목록, 하단 사용자 영역으로 되어 있어요.
  * root layout(app/layout.tsx)에 배치돼 모든 페이지에서 보여요.
  * 메뉴는 아래 navSections 배열만 고치면 돼요. 아이콘은 lucide-react를 써요 (https://lucide.dev/icons).
  * href가 없는 항목은 아직 페이지가 없어서 "준비 중"으로 흐리게 보여요.
@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Bike,
+  ChevronsUpDown,
   ClipboardList,
   Ellipsis,
   House,
@@ -72,6 +73,7 @@ const navSections: NavSection[] = [
 
 export interface SidebarProps {
   title?: string;
+  planLabel?: string;
   userName?: string;
 }
 
@@ -80,7 +82,7 @@ function isActive(pathname: string, href?: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export default function Sidebar({ title = "매장 대시보드", userName = "mine6753" }: SidebarProps) {
+export default function Sidebar({ title = "매장 대시보드", planLabel = "Practice", userName = "mine6753" }: SidebarProps) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -112,11 +114,13 @@ export default function Sidebar({ title = "매장 대시보드", userName = "min
     .filter((section) => section.items.length > 0);
 
   return (
-    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-[#16181d] text-neutral-300">
-      {/* 제목 */}
-      <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
-        <span className="h-6 w-8 shrink-0 rounded-md bg-gradient-to-br from-sky-400 to-blue-500" aria-hidden="true" />
-        <span className="truncate text-lg font-bold text-blue-400">{title}</span>
+    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-black text-neutral-200">
+      {/* 워크스페이스 */}
+      <div className="flex items-center gap-2 px-4 pt-4 pb-3">
+        <span className="h-5 w-5 shrink-0 rounded-full bg-gradient-to-br from-sky-400 to-blue-600" aria-hidden="true" />
+        <span className="truncate text-sm font-semibold text-white">{title}</span>
+        <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-neutral-300">{planLabel}</span>
+        <ChevronsUpDown className="ml-auto h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
       </div>
 
       {/* 검색 */}
@@ -142,19 +146,19 @@ export default function Sidebar({ title = "매장 대시보드", userName = "min
       </div>
 
       {/* 메뉴 */}
-      <nav className="flex-1 overflow-y-auto" aria-label="전역 메뉴">
-        {sections.length === 0 && <p className="px-5 py-2 text-sm text-neutral-500">검색 결과가 없어요.</p>}
+      <nav className="flex-1 overflow-y-auto px-2" aria-label="전역 메뉴">
+        {sections.length === 0 && <p className="px-3 py-2 text-sm text-neutral-500">검색 결과가 없어요.</p>}
         {sections.map((section, i) => (
-          <div key={section.title ?? `section-${i}`} className={i > 0 ? "border-t border-white/10 pt-3" : ""}>
-            {section.title && <p className="px-5 pb-1 text-xs font-medium text-neutral-400">{section.title}</p>}
-            <ul className="px-2 pb-3">
+          <div key={section.title ?? `section-${i}`} className={i > 0 ? "mt-2 border-t border-white/10 pt-2" : ""}>
+            {section.title && <p className="px-3 pt-1 pb-1 text-xs font-medium text-neutral-500">{section.title}</p>}
+            <ul>
               {section.items.map((item, j) => {
                 const active = isActive(pathname, item.href);
                 const ItemIcon = item.icon;
-                const base = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold";
+                const base = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm";
                 const content = (
                   <>
-                    <ItemIcon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                    <ItemIcon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.6} aria-hidden="true" />
                     <span className="truncate">{item.label}</span>
                   </>
                 );
@@ -164,7 +168,7 @@ export default function Sidebar({ title = "매장 대시보드", userName = "min
                       <Link
                         href={item.href}
                         aria-current={active ? "page" : undefined}
-                        className={`${base} ${active ? "bg-blue-500 text-white" : "text-neutral-200 hover:bg-white/5 hover:text-white"}`}
+                        className={`${base} ${active ? "bg-white/10 font-semibold text-white" : "hover:bg-white/5 hover:text-white"}`}
                       >
                         {content}
                       </Link>

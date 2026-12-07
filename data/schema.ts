@@ -41,6 +41,8 @@ export interface Notice {
   action?: string;
   /** 마감일 YYYY-MM-DD (없는 공지도 있어요) */
   deadline?: string;
+  /** 공지 본문 (선택). 줄바꿈은 \n 으로 넣으면 그대로 보여요 */
+  body?: string;
   /** 원문 링크 */
   url: string;
 }

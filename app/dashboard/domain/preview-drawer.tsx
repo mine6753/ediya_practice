@@ -2,16 +2,14 @@
 
 /**
  * 슬라이드 패널: 목록에서 항목을 누르면 페이지 이동 대신 화면 옆에서 밀려 나와요.
- * 위쪽에는 요약·핵심 내용·할 일을, 아래쪽에는 원문 페이지를 <iframe>으로 불러와 보여줘요.
- *
- * 원문 사이트가 다른 사이트 안에 넣는 걸 막아 두었거나(X-Frame-Options, CSP frame-ancestors)
- * 로그인이 필요하면 iframe 안이 비거나 로그인 화면이 보일 수 있어요. 그래서 "새 탭에서 열기" 버튼을 항상 둬요.
+ * 위쪽에는 요약·핵심 내용·할 일을, 아래쪽에는 데이터에 들어 있는 공지 본문(body)을 보여줘요.
+ * 원문 사이트는 로그인이 필요해 페이지 안에 불러오지 않고, "새 탭에서 열기" 버튼으로 열어요.
  */
 import { useEffect } from "react";
 import { ExternalLink, X } from "lucide-react";
 
 export interface PreviewContent {
-  /** 원문 주소 (iframe으로 불러와요) */
+  /** 원문 주소 ("새 탭에서 열기" 버튼에 써요) */
   url: string;
   title: string;
   /** 제목 위에 작게 보일 글 (예: "SCM팀 · 2026-11-26") */
@@ -21,6 +19,8 @@ export interface PreviewContent {
   action?: string;
   /** 마감일 표시용 글 */
   deadline?: string;
+  /** 본문 (줄바꿈 그대로 보여요) */
+  body?: string;
 }
 
 export interface PreviewDrawerProps {
@@ -120,18 +120,15 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
               </section>
             )}
 
-            <div className="relative min-h-0 flex-1 bg-white">
-              <iframe
-                key={content.url}
-                src={content.url}
-                title={`원문: ${content.title}`}
-                className="h-full w-full"
-                referrerPolicy="no-referrer"
-              />
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+              {content.body ? (
+                <article className="whitespace-pre-wrap break-words text-sm leading-7 text-neutral-200">{content.body}</article>
+              ) : (
+                <p className="text-sm text-neutral-500">
+                  아직 본문이 없어요. rawdata.json의 이 공지에 body를 넣으면 여기에 보여요.
+                </p>
+              )}
             </div>
-            <p className="border-t border-white/10 px-5 py-2 text-xs text-neutral-500">
-              원문이 비어 보이거나 로그인 화면이 나오면 &quot;새 탭에서 열기&quot;를 눌러 주세요.
-            </p>
           </>
         )}
       </aside>

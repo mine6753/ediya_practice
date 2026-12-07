@@ -44,6 +44,7 @@ export function noticeToRow(n: NoticeWithTeam): DomainRow {
       keyPoints: n.key_points,
       action: n.action,
       deadline: n.deadline,
+      body: n.body,
     },
     status: statusOf(n),
     badge: { label: n.team },

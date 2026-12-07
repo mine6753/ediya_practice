@@ -54,6 +54,7 @@
         "key_points": { "type": "array", "items": { "type": "string" }, "description": "핵심 내용" },
         "action": { "type": "string", "description": "매장에서 해야 할 일" },
         "deadline": { "type": "string", "format": "date", "description": "마감일" },
+        "body": { "type": "string", "description": "공지 본문 (줄바꿈은 \\n)" },
         "url": { "type": "string", "format": "uri", "description": "원문 링크" }
       },
       "allOf": [

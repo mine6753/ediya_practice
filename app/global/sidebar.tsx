@@ -3,110 +3,84 @@
 /**
  * 전역 사이드바 (다크 테마)
  *
- * 상단 워크스페이스 + 배지, 검색창(F 키로 포커스), 아이콘 메뉴 목록, 하단 사용자 영역으로 되어 있어요.
+ * 상단 제목, 검색창(F 키로 포커스), 섹션별 메뉴 목록, 하단 사용자 영역으로 되어 있어요.
  * root layout(app/layout.tsx)에 배치돼 모든 페이지에서 보여요.
- * 메뉴는 아래 navSections 배열만 고치면 돼요. href가 없는 항목은 "준비 중"으로 흐리게 보여요.
+ * 메뉴는 아래 navSections 배열만 고치면 돼요. 아이콘은 lucide-react를 써요 (https://lucide.dev/icons).
+ * href가 없는 항목은 아직 페이지가 없어서 "준비 중"으로 흐리게 보여요.
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-
-type IconName = "home" | "grid" | "megaphone" | "book" | "users" | "alert" | "database" | "settings";
+import { useEffect, useRef, useState } from "react";
+import {
+  Bike,
+  ClipboardList,
+  Ellipsis,
+  House,
+  Megaphone,
+  MessageSquareText,
+  Search,
+  Settings,
+  Square,
+  type LucideIcon,
+} from "lucide-react";
 
 interface NavItem {
   label: string;
   href?: string;
-  icon: IconName;
-  /** 오른쪽 숫자 배지 */
-  badge?: number;
-  /** 오른쪽 화살표 (하위 메뉴가 있다는 표시) */
-  chevron?: boolean;
+  icon: LucideIcon;
 }
 
-const navSections: NavItem[][] = [
-  [
-    { label: "홈", href: "/", icon: "home" },
-    { label: "대시보드", href: "/dashboard", icon: "grid" },
-    { label: "본사 공지사항", icon: "megaphone", chevron: true },
-    { label: "매장 운영 가이드", icon: "book", chevron: true },
-    { label: "팀별 보기", icon: "users", chevron: true },
-  ],
-  [
-    { label: "검토 필요", icon: "alert" },
-    { label: "데이터", icon: "database" },
-    { label: "설정", icon: "settings" },
-  ],
+interface NavSection {
+  /** 섹션 제목 (없으면 제목 없이 메뉴만 보여요) */
+  title?: string;
+  items: NavItem[];
+}
+
+const navSections: NavSection[] = [
+  {
+    items: [{ label: "대시보드", href: "/", icon: House }],
+  },
+  {
+    title: "본사 공지사항",
+    items: [
+      { label: "대시보드", href: "/dashboard", icon: Megaphone },
+      { label: "메뉴 항목", icon: Square },
+      { label: "메뉴 항목", icon: Square },
+    ],
+  },
+  {
+    title: "배달 플랫폼",
+    items: [
+      { label: "대시보드", icon: Bike },
+      { label: "리뷰관리", icon: MessageSquareText },
+      { label: "메뉴 항목", icon: Square },
+    ],
+  },
+  {
+    title: "발주",
+    items: [
+      { label: "대시보드", icon: ClipboardList },
+      { label: "메뉴 항목", icon: Square },
+      { label: "메뉴 항목", icon: Square },
+    ],
+  },
+  {
+    title: "기타",
+    items: [{ label: "설정", icon: Settings }],
+  },
 ];
 
 export interface SidebarProps {
-  workspaceName?: string;
-  planLabel?: string;
+  title?: string;
   userName?: string;
-  /** "검토 필요" 메뉴 옆에 보일 숫자 */
-  reviewCount?: number;
 }
 
-const iconPaths: Record<IconName, ReactNode> = {
-  home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
-  grid: (
-    <>
-      <rect x="3.5" y="3.5" width="7" height="7" rx="1" />
-      <rect x="13.5" y="3.5" width="7" height="7" rx="1" />
-      <rect x="3.5" y="13.5" width="7" height="7" rx="1" />
-      <rect x="13.5" y="13.5" width="7" height="7" rx="1" />
-    </>
-  ),
-  megaphone: <path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />,
-  book: <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7" />,
-  users: (
-    <path d="M16 20v-1.5A3.5 3.5 0 0 0 12.5 15h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.15a3.5 3.5 0 0 1 0 6.7" />
-  ),
-  alert: <path d="M12 3 2 20h20zM12 10v4M12 17h.01" />,
-  database: (
-    <>
-      <ellipse cx="12" cy="5.5" rx="7.5" ry="2.5" />
-      <path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5" />
-    </>
-  ),
-  settings: (
-    <>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" />
-    </>
-  ),
-};
-
-function Icon({ name, className = "h-[18px] w-[18px]" }: { name: IconName; className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      {iconPaths[name]}
-    </svg>
-  );
+function isActive(pathname: string, href?: string) {
+  if (!href) return false;
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function Chevron({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className={`h-3.5 w-3.5 ${className}`} aria-hidden="true">
-      <path d="m6 4 4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export default function Sidebar({
-  workspaceName = "ediya_practice",
-  planLabel = "Practice",
-  userName = "mine6753",
-  reviewCount,
-}: SidebarProps) {
+export default function Sidebar({ title = "매장 대시보드", userName = "mine6753" }: SidebarProps) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -125,39 +99,40 @@ export default function Sidebar({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  // 검색어가 섹션 제목이나 메뉴 이름에 들어 있으면 보여요
   const q = query.trim().toLowerCase();
   const sections = navSections
-    .map((items) =>
-      items
-        .map((item) => (item.label === "검토 필요" && reviewCount !== undefined ? { ...item, badge: reviewCount } : item))
-        .filter((item) => !q || item.label.toLowerCase().includes(q)),
-    )
-    .filter((items) => items.length > 0);
+    .map((section) => ({
+      ...section,
+      items:
+        !q || section.title?.toLowerCase().includes(q)
+          ? section.items
+          : section.items.filter((item) => item.label.toLowerCase().includes(q)),
+    }))
+    .filter((section) => section.items.length > 0);
 
   return (
-    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-black text-neutral-200">
-      {/* 워크스페이스 */}
-      <div className="flex items-center gap-2 px-4 pt-4 pb-3">
-        <span className="h-5 w-5 shrink-0 rounded-full bg-gradient-to-br from-sky-400 to-blue-600" aria-hidden="true" />
-        <span className="truncate text-sm font-semibold text-white">{workspaceName}</span>
-        <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-neutral-300">{planLabel}</span>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="ml-auto h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true">
-          <path d="m5 6 3-3 3 3M5 10l3 3 3-3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-[#16181d] text-neutral-300">
+      {/* 제목 */}
+      <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
+        <span className="h-6 w-8 shrink-0 rounded-md bg-gradient-to-br from-sky-400 to-blue-500" aria-hidden="true" />
+        <span className="truncate text-lg font-bold text-blue-400">{title}</span>
       </div>
 
       {/* 검색 */}
       <div className="px-3 pb-3">
         <label className="flex items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm focus-within:border-white/40">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5" />
-            <path d="m10.5 10.5 3 3" strokeLinecap="round" />
-          </svg>
+          <Search className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
           <input
             ref={searchRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Escape" && (setQuery(""), e.currentTarget.blur())}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setQuery("");
+                e.currentTarget.blur();
+              }
+            }}
             placeholder="Find"
             aria-label="메뉴 검색"
             className="min-w-0 flex-1 bg-transparent text-neutral-100 outline-none placeholder:text-neutral-500"
@@ -167,42 +142,42 @@ export default function Sidebar({
       </div>
 
       {/* 메뉴 */}
-      <nav className="flex-1 overflow-y-auto px-2" aria-label="전역 메뉴">
-        {sections.length === 0 && <p className="px-3 py-2 text-sm text-neutral-500">검색 결과가 없어요.</p>}
-        {sections.map((items, i) => (
-          <ul key={i} className={i > 0 ? "mt-2 border-t border-white/10 pt-2" : ""}>
-            {items.map((item) => {
-              const active = item.href !== undefined && (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href));
-              const content = (
-                <>
-                  <Icon name={item.icon} />
-                  <span className="truncate">{item.label}</span>
-                  {item.badge !== undefined && (
-                    <span className="rounded-md bg-amber-500/20 px-1.5 text-xs font-semibold text-amber-300">{item.badge}</span>
-                  )}
-                  {item.chevron && <Chevron className="ml-auto text-neutral-500" />}
-                </>
-              );
-              const base = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm";
-              return (
-                <li key={item.label}>
-                  {item.href ? (
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={`${base} ${active ? "bg-white/10 font-semibold text-white" : "hover:bg-white/5 hover:text-white"}`}
-                    >
-                      {content}
-                    </Link>
-                  ) : (
-                    <span className={`${base} cursor-not-allowed text-neutral-500`} title="준비 중">
-                      {content}
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+      <nav className="flex-1 overflow-y-auto" aria-label="전역 메뉴">
+        {sections.length === 0 && <p className="px-5 py-2 text-sm text-neutral-500">검색 결과가 없어요.</p>}
+        {sections.map((section, i) => (
+          <div key={section.title ?? `section-${i}`} className={i > 0 ? "border-t border-white/10 pt-3" : ""}>
+            {section.title && <p className="px-5 pb-1 text-xs font-medium text-neutral-400">{section.title}</p>}
+            <ul className="px-2 pb-3">
+              {section.items.map((item, j) => {
+                const active = isActive(pathname, item.href);
+                const ItemIcon = item.icon;
+                const base = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold";
+                const content = (
+                  <>
+                    <ItemIcon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
+                  </>
+                );
+                return (
+                  <li key={`${item.label}-${j}`}>
+                    {item.href ? (
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={`${base} ${active ? "bg-blue-500 text-white" : "text-neutral-200 hover:bg-white/5 hover:text-white"}`}
+                      >
+                        {content}
+                      </Link>
+                    ) : (
+                      <span className={`${base} cursor-not-allowed text-neutral-500`} title="준비 중">
+                        {content}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ))}
       </nav>
 
@@ -213,7 +188,7 @@ export default function Sidebar({
         </span>
         <span className="truncate text-sm font-medium text-white">{userName}</span>
         <span className="ml-auto flex h-7 w-7 items-center justify-center rounded-full border border-white/15 text-neutral-400" aria-hidden="true">
-          ···
+          <Ellipsis className="h-4 w-4" />
         </span>
       </div>
     </aside>

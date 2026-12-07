@@ -1,77 +1,46 @@
 /**
- * data.json 공지를 대시보드 목록 행(DomainRow)으로 바꾸는 함수와 샘플 행이에요.
+ * rawdata.json 공지를 대시보드 목록 행(DomainRow)으로 바꾸는 함수예요.
  * domain-template.tsx는 클라이언트 컴포넌트라, 서버에서 부르는 함수는 이 파일에 둬요.
  */
-import type { DomainRow } from "@/app/dashboard/domain/domain-template";
-import type { NoticeItem } from "@/data/schema";
+import type { AccentColor, DomainRow, RowStatusTone } from "@/app/dashboard/domain/domain-template";
+import type { NoticeWithTeam, Priority } from "@/data/schema";
 
-/** 제목 앞 [ ] 안에 팀명이 없을 때 쓰는 그룹 이름 */
-export const NO_TEAM = "팀 미표기";
+/** 우선순위별 색: 긴급 빨강, 중요 주황, 참고 회색 */
+export const priorityAccent: Record<Priority, AccentColor> = {
+  1: "red",
+  2: "amber",
+  3: "slate",
+};
 
-/**
- * 공지 제목에서 팀명을 뽑아요.
- * "[식품안전팀] ..." → ["식품안전팀"], "[식품안전팀/CS팀] ..." → ["식품안전팀", "CS팀"]
- * [ ] 가 없거나 안에 "팀"으로 끝나는 이름이 없으면 ["팀 미표기"]
- */
-export function getTeams(title: string): string[] {
-  const match = title.match(/^\s*\[([^\]]+)\]/);
-  const teams = match
-    ? match[1]
-        .split("/")
-        .map((t) => t.trim())
-        .filter((t) => t.endsWith("팀"))
-    : [];
-  return teams.length > 0 ? teams : [NO_TEAM];
+/** "2026-12-09" → "12/09" */
+function shortDate(date: string): string {
+  return date.slice(5).replace("-", "/");
 }
 
-/** data/schema.ts 의 공지 한 건을 템플릿 행으로 바꿔요 */
-export function noticeToRow(item: NoticeItem): DomainRow {
+/** 마감일이 있으면 마감 표시, 없으면 할 일 유무로 상태를 정해요 */
+function statusOf(n: NoticeWithTeam): DomainRow["status"] {
+  if (n.deadline) {
+    const tone: RowStatusTone = n.priority === 1 ? "error" : "warning";
+    return { label: "마감", tone, detail: shortDate(n.deadline) };
+  }
+  if (n.action) return { label: "조치", tone: "warning" };
+  return { label: "안내", tone: "neutral" };
+}
+
+/** 공지 한 건을 템플릿 행으로 바꿔요 */
+export function noticeToRow(n: NoticeWithTeam): DomainRow {
   return {
-    id: item.id,
-    name: item.category_name,
-    description: item.title,
-    status: item.review_required
-      ? { label: "검토 필요", tone: "warning", detail: item.confidence.toFixed(2) }
-      : { label: "분류 완료", tone: "success", detail: item.confidence.toFixed(2) },
-    badge: { label: item.board, highlight: item.board === "본사 공지사항" },
-    code: String(item.id),
-    tag: item.original_category,
-    avatar: item.category_id.slice(-2),
-    category: item.category_id,
-    groups: getTeams(item.title),
+    id: n.id,
+    name: n.priority_label,
+    accent: priorityAccent[n.priority],
+    description: n.title,
+    descriptionHint: n.action ? `${n.summary}\n할 일: ${n.action}` : n.summary,
+    href: n.url,
+    status: statusOf(n),
+    badge: { label: n.team },
+    code: String(n.id),
+    tag: shortDate(n.date),
+    avatar: String(n.priority),
+    groups: [n.team],
   };
 }
-
-/** 화면 확인용 샘플 행 */
-export const sampleRows: DomainRow[] = [
-  {
-    id: 1,
-    name: "ediya_practice",
-    description: "app/dashboard/domain 폴더 추가",
-    status: { label: "Ready", tone: "success", detail: "13s" },
-    badge: { label: "Production", highlight: true },
-    code: "2ff67f9",
-    tag: "main",
-    time: "2m ago",
-  },
-  {
-    id: 2,
-    name: "ediya_practice",
-    description: "data.json 데이터 스키마 추가",
-    status: { label: "Ready", tone: "success", detail: "10s" },
-    badge: { label: "Preview" },
-    code: "f1671e7",
-    tag: "feature/schema",
-    time: "5m ago",
-  },
-  {
-    id: 3,
-    name: "sample-app",
-    description: "initial commit",
-    status: { label: "Error", tone: "error", detail: "5s" },
-    badge: { label: "Production" },
-    code: "5dd3da9",
-    tag: "main",
-    time: "5/17/24",
-  },
-];

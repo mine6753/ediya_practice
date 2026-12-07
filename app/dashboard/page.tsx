@@ -1,21 +1,24 @@
 import DomainTemplate from "@/app/dashboard/domain/domain-template";
-import { NO_TEAM, noticeToRow } from "@/app/dashboard/domain/notice-rows";
-import { noticeData } from "@/data/schema";
+import { noticeToRow } from "@/app/dashboard/domain/notice-rows";
+import { getAllNotices, rawData } from "@/data/schema";
 
 export default function DashboardPage() {
-  const reviewCount = noticeData.items.filter((item) => item.review_required).length;
+  const notices = getAllNotices();
+  const count = (p: 1 | 2 | 3) => notices.filter((n) => n.priority === p).length;
 
   return (
     <DomainTemplate
-      title="공지 분류"
+      title="본사 공지"
       filters={[
-        { label: "Source", value: noticeData.source },
-        { label: "Classified", value: noticeData.classified_at },
-        { label: "Total", value: `${noticeData.count}건` },
-        { label: "Review", value: `${reviewCount}건` },
+        { label: "Source", value: rawData.source },
+        { label: "Base", value: rawData.base_date },
+        { label: "Total", value: `${rawData.total}건` },
+        { label: "긴급", value: `${count(1)}건` },
+        { label: "중요", value: `${count(2)}건` },
+        { label: "참고", value: `${count(3)}건` },
       ]}
-      rows={noticeData.items.map(noticeToRow)}
-      lastGroup={NO_TEAM}
+      rows={notices.map(noticeToRow)}
+      groupOrder={rawData.teams.map((t) => t.team)}
     />
   );
 }

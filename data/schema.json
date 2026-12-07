@@ -1,57 +1,66 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "data/schema.json",
-  "title": "NoticeData",
-  "description": "분류된 이디야 공지 데이터 (data.json)",
+  "title": "RawData",
+  "description": "팀별로 묶은 이디야 공지 데이터 (rawdata.json)",
   "type": "object",
-  "required": ["source", "fetched_at", "classified_at", "count", "categories", "items"],
+  "required": ["source", "base_date", "priority_rule", "excluded", "total", "teams"],
   "additionalProperties": false,
   "properties": {
-    "source": { "type": "string", "description": "원본 데이터 파일 이름" },
-    "fetched_at": { "type": "string", "format": "date", "description": "원본 수집 날짜 (YYYY-MM-DD)" },
-    "classified_at": { "type": "string", "format": "date", "description": "분류한 날짜 (YYYY-MM-DD)" },
-    "count": { "type": "integer", "minimum": 0, "description": "items 개수" },
-    "categories": {
+    "source": { "type": "string", "description": "원본 출처" },
+    "base_date": { "type": "string", "format": "date", "description": "기준일 (YYYY-MM-DD)" },
+    "priority_rule": {
       "type": "object",
-      "description": "카테고리 ID → 카테고리 이름",
-      "propertyNames": { "$ref": "#/$defs/CategoryId" },
-      "additionalProperties": { "type": "string" }
+      "description": "우선순위 기준 설명",
+      "required": ["1_긴급", "2_중요", "3_참고"],
+      "additionalProperties": false,
+      "properties": {
+        "1_긴급": { "type": "string" },
+        "2_중요": { "type": "string" },
+        "3_참고": { "type": "string" }
+      }
     },
-    "items": {
+    "excluded": { "type": "string", "description": "제외한 공지에 대한 설명" },
+    "total": { "type": "integer", "minimum": 0, "description": "전체 공지 수" },
+    "teams": {
       "type": "array",
-      "items": { "$ref": "#/$defs/NoticeItem" }
+      "items": { "$ref": "#/$defs/TeamGroup" }
     }
   },
   "$defs": {
-    "CategoryId": {
-      "type": "string",
-      "enum": ["CAT_01", "CAT_02", "CAT_03", "CAT_04", "CAT_05", "CAT_06", "CAT_07", "CAT_08"]
-    },
-    "NoticeItem": {
+    "TeamGroup": {
       "type": "object",
-      "required": [
-        "id",
-        "title",
-        "board",
-        "original_category",
-        "category_id",
-        "category_name",
-        "reasoning",
-        "confidence",
-        "review_required"
-      ],
+      "required": ["rank", "team", "count", "urgent", "notices"],
+      "additionalProperties": false,
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1, "description": "팀 순위" },
+        "team": { "type": "string", "description": "팀 이름" },
+        "count": { "type": "integer", "minimum": 0, "description": "이 팀 공지 수" },
+        "urgent": { "type": "integer", "minimum": 0, "description": "이 팀의 긴급 공지 수" },
+        "notices": { "type": "array", "items": { "$ref": "#/$defs/Notice" } }
+      }
+    },
+    "Notice": {
+      "type": "object",
+      "required": ["id", "priority", "priority_label", "date", "title", "summary", "url"],
       "additionalProperties": false,
       "properties": {
         "id": { "type": "integer", "description": "공지 고유 번호" },
+        "priority": { "type": "integer", "enum": [1, 2, 3], "description": "1 긴급, 2 중요, 3 참고" },
+        "priority_label": { "type": "string", "enum": ["긴급", "중요", "참고"] },
+        "date": { "type": "string", "format": "date", "description": "게시일" },
         "title": { "type": "string", "description": "공지 제목" },
-        "board": { "type": "string", "enum": ["본사 공지사항", "매장 운영 가이드"], "description": "공지가 올라온 게시판" },
-        "original_category": { "type": "string", "description": "원래 게시판에서 붙어 있던 분류" },
-        "category_id": { "$ref": "#/$defs/CategoryId" },
-        "category_name": { "type": "string", "description": "새로 분류된 카테고리 이름" },
-        "reasoning": { "type": "string", "description": "분류 근거" },
-        "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "분류 신뢰도" },
-        "review_required": { "type": "boolean", "description": "사람이 검토해야 하는지 여부" }
-      }
+        "summary": { "type": "string", "description": "요약" },
+        "key_points": { "type": "array", "items": { "type": "string" }, "description": "핵심 내용" },
+        "action": { "type": "string", "description": "매장에서 해야 할 일" },
+        "deadline": { "type": "string", "format": "date", "description": "마감일" },
+        "url": { "type": "string", "format": "uri", "description": "원문 링크" }
+      },
+      "allOf": [
+        { "if": { "properties": { "priority": { "const": 1 } } }, "then": { "properties": { "priority_label": { "const": "긴급" } } } },
+        { "if": { "properties": { "priority": { "const": 2 } } }, "then": { "properties": { "priority_label": { "const": "중요" } } } },
+        { "if": { "properties": { "priority": { "const": 3 } } }, "then": { "properties": { "priority_label": { "const": "참고" } } } }
+      ]
     }
   }
 }

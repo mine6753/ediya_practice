@@ -9,30 +9,31 @@
  * 상단의 그룹 버튼(전체 + rows의 groups 값)을 누르면 그 그룹의 행만 보여요.
  * 버튼 목록은 rows에서 자동으로 만들어져요.
  *
- * 사용 예:
+ * 사용 예 (rawdata.json 기준):
  *   import DomainTemplate from "@/app/dashboard/domain/domain-template";
  *   import { noticeToRow } from "@/app/dashboard/domain/notice-rows";
- *   import { noticeData } from "@/data/schema";
+ *   import { getAllNotices, rawData } from "@/data/schema";
  *
  *   <DomainTemplate
- *     title="공지 분류"
- *     filters={[{ label: "Board", value: "본사 공지사항" }]}
- *     rows={noticeData.items.map(noticeToRow)}
+ *     title="본사 공지"
+ *     rows={getAllNotices().map(noticeToRow)}
+ *     groupOrder={rawData.teams.map((t) => t.team)}
  *   />
  */
 import { useMemo, useState } from "react";
-import type { CategoryId } from "@/data/schema";
+/** 강조 색 이름 */
+export type AccentColor = "red" | "amber" | "slate" | "emerald" | "blue" | "pink" | "violet" | "cyan";
 
-/** 카테고리별 고유 색상 (다크 배경에서 읽히도록 밝은 글자 + 옅은 배경) */
-export const categoryColors: Record<CategoryId, { chip: string; dot: string; avatar: string }> = {
-  CAT_01: { chip: "bg-emerald-500/15 text-emerald-300 ring-emerald-400/30", dot: "bg-emerald-400", avatar: "bg-emerald-500" },
-  CAT_02: { chip: "bg-blue-500/15 text-blue-300 ring-blue-400/30", dot: "bg-blue-400", avatar: "bg-blue-500" },
-  CAT_03: { chip: "bg-yellow-500/15 text-yellow-200 ring-yellow-400/30", dot: "bg-yellow-400", avatar: "bg-yellow-500" },
-  CAT_04: { chip: "bg-pink-500/15 text-pink-300 ring-pink-400/30", dot: "bg-pink-400", avatar: "bg-pink-500" },
-  CAT_05: { chip: "bg-violet-500/15 text-violet-300 ring-violet-400/30", dot: "bg-violet-400", avatar: "bg-violet-500" },
-  CAT_06: { chip: "bg-orange-500/15 text-orange-300 ring-orange-400/30", dot: "bg-orange-400", avatar: "bg-orange-500" },
-  CAT_07: { chip: "bg-cyan-500/15 text-cyan-300 ring-cyan-400/30", dot: "bg-cyan-400", avatar: "bg-cyan-500" },
-  CAT_08: { chip: "bg-slate-500/20 text-slate-300 ring-slate-400/30", dot: "bg-slate-400", avatar: "bg-slate-500" },
+/** 강조 색별 클래스 (다크 배경에서 읽히도록 밝은 글자 + 옅은 배경) */
+export const accentColors: Record<AccentColor, { chip: string; dot: string; avatar: string }> = {
+  red: { chip: "bg-red-500/15 text-red-300 ring-red-400/30", dot: "bg-red-400", avatar: "bg-red-500" },
+  amber: { chip: "bg-amber-500/15 text-amber-200 ring-amber-400/30", dot: "bg-amber-400", avatar: "bg-amber-500" },
+  slate: { chip: "bg-slate-500/20 text-slate-300 ring-slate-400/30", dot: "bg-slate-400", avatar: "bg-slate-500" },
+  emerald: { chip: "bg-emerald-500/15 text-emerald-300 ring-emerald-400/30", dot: "bg-emerald-400", avatar: "bg-emerald-500" },
+  blue: { chip: "bg-blue-500/15 text-blue-300 ring-blue-400/30", dot: "bg-blue-400", avatar: "bg-blue-500" },
+  pink: { chip: "bg-pink-500/15 text-pink-300 ring-pink-400/30", dot: "bg-pink-400", avatar: "bg-pink-500" },
+  violet: { chip: "bg-violet-500/15 text-violet-300 ring-violet-400/30", dot: "bg-violet-400", avatar: "bg-violet-500" },
+  cyan: { chip: "bg-cyan-500/15 text-cyan-300 ring-cyan-400/30", dot: "bg-cyan-400", avatar: "bg-cyan-500" },
 };
 
 /** 상태 점 색 */
@@ -52,6 +53,10 @@ export interface DomainRow {
   name: string;
   /** 두 번째 열 (설명, 길면 말줄임) */
   description: string;
+  /** 설명에 마우스를 올리면 보일 긴 글 (예: 요약) */
+  descriptionHint?: string;
+  /** 지정하면 설명이 이 주소로 가는 링크가 돼요 (새 탭) */
+  href?: string;
   /** 상태 점 + 라벨 (예: Ready, Error) */
   status: { label: string; tone: RowStatusTone; detail?: string };
   /** 배지 (highlight면 파란 배지, 아니면 테두리 배지) */
@@ -64,8 +69,8 @@ export interface DomainRow {
   time?: string;
   /** 아바타 대신 보일 글자 (보통 한 글자) */
   avatar?: string;
-  /** 지정하면 이름을 카테고리 색 배지로, 아바타도 같은 색으로 보여요 */
-  category?: CategoryId;
+  /** 지정하면 이름을 이 색 배지로, 아바타도 같은 색으로 보여요 */
+  accent?: AccentColor;
   /** 상단 그룹 버튼으로 거를 때 쓰는 값 (예: 팀명). 여러 개면 각 그룹에 모두 보여요 */
   groups?: string[];
 }
@@ -78,6 +83,8 @@ export interface DomainTemplateProps {
   emptyMessage?: string;
   /** 맨 뒤로 보낼 그룹 이름 (예: "팀 미표기") */
   lastGroup?: string;
+  /** 그룹 버튼 순서를 직접 정해요 (없으면 많은 순). 목록에 없는 그룹은 뒤에 붙어요 */
+  groupOrder?: string[];
 }
 
 const ALL = "전체";
@@ -141,21 +148,27 @@ export default function DomainTemplate({
   rows,
   emptyMessage = "표시할 항목이 없어요.",
   lastGroup,
+  groupOrder,
 }: DomainTemplateProps) {
   const [selected, setSelected] = useState(ALL);
 
-  // rows의 groups 값으로 버튼 목록을 만들어요 (많은 순, lastGroup은 맨 뒤)
+  // rows의 groups 값으로 버튼 목록을 만들어요 (groupOrder 순 또는 많은 순, lastGroup은 맨 뒤)
   const groups = useMemo(() => {
     const counts = new Map<string, number>();
     for (const row of rows) {
       for (const g of row.groups ?? []) counts.set(g, (counts.get(g) ?? 0) + 1);
     }
+    const orderIndex = (g: string) => {
+      const i = groupOrder?.indexOf(g) ?? -1;
+      return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+    };
     return [...counts.entries()].sort((a, b) => {
       if (a[0] === lastGroup) return 1;
       if (b[0] === lastGroup) return -1;
+      if (groupOrder && orderIndex(a[0]) !== orderIndex(b[0])) return orderIndex(a[0]) - orderIndex(b[0]);
       return b[1] - a[1] || a[0].localeCompare(b[0], "ko");
     });
-  }, [rows, lastGroup]);
+  }, [rows, lastGroup, groupOrder]);
 
   const visibleRows = selected === ALL ? rows : rows.filter((row) => row.groups?.includes(selected));
 
@@ -209,17 +222,31 @@ export default function DomainTemplate({
             key={row.id}
             className="grid min-w-[56rem] grid-cols-[8rem_minmax(0,1fr)_8rem_8.5rem_5.5rem_8rem_auto_1.5rem] items-center gap-4 px-4 py-3 text-sm hover:bg-white/[0.03]"
           >
-            {row.category ? (
+            {row.accent ? (
               <span
-                className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${categoryColors[row.category].chip}`}
+                className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${accentColors[row.accent].chip}`}
               >
-                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${categoryColors[row.category].dot}`} aria-hidden="true" />
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${accentColors[row.accent].dot}`} aria-hidden="true" />
                 <span className="truncate">{row.name}</span>
               </span>
             ) : (
               <span className="truncate font-semibold">{row.name}</span>
             )}
-            <span className="truncate text-neutral-200">{row.description}</span>
+            {row.href ? (
+              <a
+                href={row.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={row.descriptionHint}
+                className="truncate text-neutral-200 hover:text-white hover:underline"
+              >
+                {row.description}
+              </a>
+            ) : (
+              <span className="truncate text-neutral-200" title={row.descriptionHint}>
+                {row.description}
+              </span>
+            )}
             <span className="flex items-center gap-2">
               <span className={`h-2 w-2 shrink-0 rounded-full ${toneClass[row.status.tone]}`} aria-hidden="true" />
               <span className="font-medium">{row.status.label}</span>
@@ -245,7 +272,7 @@ export default function DomainTemplate({
             <span className="text-right text-neutral-400">{row.time}</span>
             <span
               className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold ${
-                row.category ? categoryColors[row.category].avatar : "bg-gradient-to-br from-orange-400 to-pink-500"
+                row.accent ? accentColors[row.accent].avatar : "bg-gradient-to-br from-orange-400 to-pink-500"
               }`}
               aria-hidden="true"
             >

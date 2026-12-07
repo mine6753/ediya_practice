@@ -14,7 +14,19 @@
  *     rows={noticeData.items.map(noticeToRow)}
  *   />
  */
-import type { NoticeItem } from "@/data/schema";
+import type { CategoryId, NoticeItem } from "@/data/schema";
+
+/** 카테고리별 고유 색상 (다크 배경에서 읽히도록 밝은 글자 + 옅은 배경) */
+export const categoryColors: Record<CategoryId, { chip: string; dot: string; avatar: string }> = {
+  CAT_01: { chip: "bg-emerald-500/15 text-emerald-300 ring-emerald-400/30", dot: "bg-emerald-400", avatar: "bg-emerald-500" },
+  CAT_02: { chip: "bg-blue-500/15 text-blue-300 ring-blue-400/30", dot: "bg-blue-400", avatar: "bg-blue-500" },
+  CAT_03: { chip: "bg-yellow-500/15 text-yellow-200 ring-yellow-400/30", dot: "bg-yellow-400", avatar: "bg-yellow-500" },
+  CAT_04: { chip: "bg-pink-500/15 text-pink-300 ring-pink-400/30", dot: "bg-pink-400", avatar: "bg-pink-500" },
+  CAT_05: { chip: "bg-violet-500/15 text-violet-300 ring-violet-400/30", dot: "bg-violet-400", avatar: "bg-violet-500" },
+  CAT_06: { chip: "bg-orange-500/15 text-orange-300 ring-orange-400/30", dot: "bg-orange-400", avatar: "bg-orange-500" },
+  CAT_07: { chip: "bg-cyan-500/15 text-cyan-300 ring-cyan-400/30", dot: "bg-cyan-400", avatar: "bg-cyan-500" },
+  CAT_08: { chip: "bg-slate-500/20 text-slate-300 ring-slate-400/30", dot: "bg-slate-400", avatar: "bg-slate-500" },
+};
 
 /** 상태 점 색 */
 export type RowStatusTone = "success" | "error" | "warning" | "neutral";
@@ -45,6 +57,8 @@ export interface DomainRow {
   time?: string;
   /** 아바타 대신 보일 글자 (보통 한 글자) */
   avatar?: string;
+  /** 지정하면 이름을 카테고리 색 배지로, 아바타도 같은 색으로 보여요 */
+  category?: CategoryId;
 }
 
 export interface DomainTemplateProps {
@@ -140,7 +154,16 @@ export default function DomainTemplate({
             key={row.id}
             className="grid min-w-[56rem] grid-cols-[8rem_minmax(0,1fr)_8rem_8.5rem_5.5rem_8rem_auto_1.5rem] items-center gap-4 px-4 py-3 text-sm hover:bg-white/[0.03]"
           >
-            <span className="truncate font-semibold">{row.name}</span>
+            {row.category ? (
+              <span
+                className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${categoryColors[row.category].chip}`}
+              >
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${categoryColors[row.category].dot}`} aria-hidden="true" />
+                <span className="truncate">{row.name}</span>
+              </span>
+            ) : (
+              <span className="truncate font-semibold">{row.name}</span>
+            )}
             <span className="truncate text-neutral-200">{row.description}</span>
             <span className="flex items-center gap-2">
               <span className={`h-2 w-2 shrink-0 rounded-full ${toneClass[row.status.tone]}`} aria-hidden="true" />
@@ -166,7 +189,9 @@ export default function DomainTemplate({
             </span>
             <span className="text-right text-neutral-400">{row.time}</span>
             <span
-              className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-pink-500 text-[10px] font-semibold"
+              className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold ${
+                row.category ? categoryColors[row.category].avatar : "bg-gradient-to-br from-orange-400 to-pink-500"
+              }`}
               aria-hidden="true"
             >
               {row.avatar}
@@ -191,6 +216,7 @@ export function noticeToRow(item: NoticeItem): DomainRow {
     code: String(item.id),
     tag: item.original_category,
     avatar: item.category_id.slice(-2),
+    category: item.category_id,
   };
 }
 

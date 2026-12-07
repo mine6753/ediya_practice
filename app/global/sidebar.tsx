@@ -114,7 +114,7 @@ export default function Sidebar({ title = "매장 대시보드", planLabel = "Pr
     .filter((section) => section.items.length > 0);
 
   return (
-    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-black text-neutral-200">
+    <aside className="sticky top-0 z-[60] flex h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-black text-neutral-200">
       {/* 워크스페이스 */}
       <div className="flex items-center gap-2 px-4 pt-4 pb-3">
         <span className="h-5 w-5 shrink-0 rounded-full bg-gradient-to-br from-sky-400 to-blue-600" aria-hidden="true" />

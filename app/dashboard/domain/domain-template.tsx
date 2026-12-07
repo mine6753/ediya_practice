@@ -20,7 +20,8 @@
  *     groupOrder={rawData.teams.map((t) => t.team)}
  *   />
  */
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import PreviewDrawer, { type PreviewContent } from "@/app/dashboard/domain/preview-drawer";
 /** 강조 색 이름 */
 export type AccentColor = "red" | "amber" | "slate" | "emerald" | "blue" | "pink" | "violet" | "cyan";
 
@@ -57,6 +58,8 @@ export interface DomainRow {
   descriptionHint?: string;
   /** 지정하면 설명이 이 주소로 가는 링크가 돼요 (새 탭) */
   href?: string;
+  /** 지정하면 설명을 눌렀을 때 페이지 이동 대신 슬라이드 패널이 열려요 (href보다 우선) */
+  preview?: PreviewContent;
   /** 상태 점 + 라벨 (예: Ready, Error) */
   status: { label: string; tone: RowStatusTone; detail?: string };
   /** 배지 (highlight면 파란 배지, 아니면 테두리 배지) */
@@ -85,6 +88,8 @@ export interface DomainTemplateProps {
   lastGroup?: string;
   /** 그룹 버튼 순서를 직접 정해요 (없으면 많은 순). 목록에 없는 그룹은 뒤에 붙어요 */
   groupOrder?: string[];
+  /** 슬라이드 패널이 나오는 쪽 (기본 left: 전역 사이드바 바로 옆) */
+  previewSide?: "left" | "right";
 }
 
 const ALL = "전체";
@@ -149,8 +154,11 @@ export default function DomainTemplate({
   emptyMessage = "표시할 항목이 없어요.",
   lastGroup,
   groupOrder,
+  previewSide = "left",
 }: DomainTemplateProps) {
   const [selected, setSelected] = useState(ALL);
+  const [preview, setPreview] = useState<PreviewContent | null>(null);
+  const closePreview = useCallback(() => setPreview(null), []);
 
   // rows의 groups 값으로 버튼 목록을 만들어요 (groupOrder 순 또는 많은 순, lastGroup은 맨 뒤)
   const groups = useMemo(() => {
@@ -232,7 +240,16 @@ export default function DomainTemplate({
             ) : (
               <span className="truncate font-semibold">{row.name}</span>
             )}
-            {row.href ? (
+            {row.preview ? (
+              <button
+                type="button"
+                onClick={() => setPreview(row.preview ?? null)}
+                title={row.descriptionHint}
+                className="truncate text-left text-neutral-200 hover:text-white hover:underline"
+              >
+                {row.description}
+              </button>
+            ) : row.href ? (
               <a
                 href={row.href}
                 target="_blank"
@@ -281,6 +298,8 @@ export default function DomainTemplate({
           </li>
         ))}
       </ul>
+
+      <PreviewDrawer content={preview} onClose={closePreview} side={previewSide} />
     </section>
   );
 }

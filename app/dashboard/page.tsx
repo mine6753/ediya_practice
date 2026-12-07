@@ -1,4 +1,5 @@
-import DomainTemplate, { noticeToRow } from "@/app/dashboard/domain/domain-template";
+import DomainTemplate from "@/app/dashboard/domain/domain-template";
+import { NO_TEAM, noticeToRow } from "@/app/dashboard/domain/notice-rows";
 import { noticeData } from "@/data/schema";
 
 export default function DashboardPage() {
@@ -14,6 +15,7 @@ export default function DashboardPage() {
         { label: "Review", value: `${reviewCount}건` },
       ]}
       rows={noticeData.items.map(noticeToRow)}
+      lastGroup={NO_TEAM}
     />
   );
 }

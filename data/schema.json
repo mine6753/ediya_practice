@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "data/schema.json",
+  "title": "NoticeData",
+  "description": "분류된 이디야 공지 데이터 (data.json)",
+  "type": "object",
+  "required": ["source", "fetched_at", "classified_at", "count", "categories", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "source": { "type": "string", "description": "원본 데이터 파일 이름" },
+    "fetched_at": { "type": "string", "format": "date", "description": "원본 수집 날짜 (YYYY-MM-DD)" },
+    "classified_at": { "type": "string", "format": "date", "description": "분류한 날짜 (YYYY-MM-DD)" },
+    "count": { "type": "integer", "minimum": 0, "description": "items 개수" },
+    "categories": {
+      "type": "object",
+      "description": "카테고리 ID → 카테고리 이름",
+      "propertyNames": { "$ref": "#/$defs/CategoryId" },
+      "additionalProperties": { "type": "string" }
+    },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/NoticeItem" }
+    }
+  },
+  "$defs": {
+    "CategoryId": {
+      "type": "string",
+      "enum": ["CAT_01", "CAT_02", "CAT_03", "CAT_04", "CAT_05", "CAT_06", "CAT_07", "CAT_08"]
+    },
+    "NoticeItem": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "board",
+        "original_category",
+        "category_id",
+        "category_name",
+        "reasoning",
+        "confidence",
+        "review_required"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "integer", "description": "공지 고유 번호" },
+        "title": { "type": "string", "description": "공지 제목" },
+        "board": { "type": "string", "enum": ["본사 공지사항", "매장 운영 가이드"], "description": "공지가 올라온 게시판" },
+        "original_category": { "type": "string", "description": "원래 게시판에서 붙어 있던 분류" },
+        "category_id": { "$ref": "#/$defs/CategoryId" },
+        "category_name": { "type": "string", "description": "새로 분류된 카테고리 이름" },
+        "reasoning": { "type": "string", "description": "분류 근거" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "분류 신뢰도" },
+        "review_required": { "type": "boolean", "description": "사람이 검토해야 하는지 여부" }
+      }
+    }
+  }
+}

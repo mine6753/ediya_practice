@@ -279,12 +279,12 @@ export default function DomainTemplate({
         );
       }
       case "period":
-        return <span className="truncate font-mono text-ink-soft">{row.period ?? "-"}</span>;
+        return <span className="truncate tabular-nums text-ink-soft">{row.period ?? "-"}</span>;
       case "badge":
         return <span>{row.badge && <Badge {...row.badge} />}</span>;
       case "code":
         return (
-          <span className="flex items-center gap-1.5 font-mono text-ink-soft">
+          <span className="flex items-center gap-1.5 tabular-nums text-ink-soft">
             {row.code && (
               <>
                 <CodeIcon />
@@ -295,7 +295,7 @@ export default function DomainTemplate({
         );
       case "tag":
         return (
-          <span className="truncate font-mono text-ink-soft">{row.tag}</span>
+          <span className="truncate tabular-nums text-ink-soft">{row.tag}</span>
         );
       case "time":
         return <span className="text-right text-ink-muted">{row.time}</span>;

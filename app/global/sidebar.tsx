@@ -146,7 +146,7 @@ export default function Sidebar({ title = "매장 대시보드", planLabel = "Pr
             aria-label="메뉴 검색"
             className="min-w-0 flex-1 bg-transparent text-ink-strong outline-none placeholder:text-ink-faint"
           />
-          <kbd className="rounded border border-line/15 px-1.5 text-badge font-medium text-ink-muted">F</kbd>
+          <kbd className="rounded border border-line/15 px-1.5 font-sans text-badge font-medium text-ink-muted">F</kbd>
         </label>
       </div>
 

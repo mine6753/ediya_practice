@@ -3,8 +3,9 @@
 /**
  * 목록형 대시보드 템플릿 (다크 테마)
  *
- * 제목 + 필터 칩 줄 + 행 목록 구조예요. 각 행은
- * 이름 / 설명 / 상태(점 + 라벨 + 보조값) / 배지 / 코드값 / 분류값 / 시간 / 아바타 열로 되어 있어요.
+ * 제목 + 필터 칩 줄 + 머리글 줄 + 행 목록 구조예요. 쓸 수 있는 열은
+ * 이름 / 설명 / 상태(점 + 라벨 + 보조값) / 배지 / 코드값 / 분류값 / 시간 / 아바타예요.
+ * 어떤 열을 어떤 순서·이름으로 보일지는 columns 배열 하나로 정해요 (머리글과 행이 같은 배열을 따라요).
  *
  * 상단의 그룹 버튼(전체 + rows의 groups 값)을 누르면 그 그룹의 행만 보여요.
  * 버튼 목록은 rows에서 자동으로 만들어져요.
@@ -17,10 +18,11 @@
  *   <DomainTemplate
  *     title="본사 공지"
  *     rows={getAllNotices().map(noticeToRow)}
+ *     columns={[{ key: "name", label: "우선순위" }, { key: "description", label: "제목" }]}
  *     groupOrder={rawData.teams.map((t) => t.team)}
  *   />
  */
-import { useCallback, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 import PreviewDrawer, { type PreviewContent } from "@/app/dashboard/domain/preview-drawer";
 /** 강조 색 이름 (theme/theme.css의 우선순위 토큰과 짝) */
 export type AccentColor = "urgent" | "important" | "info";
@@ -31,6 +33,39 @@ export const accentColors: Record<AccentColor, { chip: string; dot: string; avat
   important: { chip: "bg-important/15 text-important-fg ring-important-dot/30", dot: "bg-important-dot", avatar: "bg-important" },
   info: { chip: "bg-info/20 text-info-fg ring-info-dot/30", dot: "bg-info-dot", avatar: "bg-info" },
 };
+
+/** 행에서 보일 수 있는 열 */
+export type ColumnKey = "name" | "description" | "status" | "badge" | "code" | "tag" | "time" | "avatar";
+
+/** 머리글에 보일 열 하나: 배열에 적은 순서가 곧 화면 순서예요 */
+export interface DomainColumn {
+  key: ColumnKey;
+  label: string;
+}
+
+/** 열 너비 (grid 트랙)와 가로 스크롤이 생기기 전 최소 폭(rem) */
+const columnSize: Record<ColumnKey, { track: string; rem: number }> = {
+  name: { track: "8rem", rem: 8 },
+  description: { track: "minmax(0,1fr)", rem: 16 },
+  status: { track: "8rem", rem: 8 },
+  badge: { track: "8.5rem", rem: 8.5 },
+  code: { track: "5.5rem", rem: 5.5 },
+  tag: { track: "8rem", rem: 8 },
+  time: { track: "auto", rem: 4 },
+  avatar: { track: "1.5rem", rem: 1.5 },
+};
+
+/** columns를 안 넘기면 모든 열을 기본 이름으로 보여요 */
+const defaultColumns: DomainColumn[] = [
+  { key: "name", label: "이름" },
+  { key: "description", label: "설명" },
+  { key: "status", label: "상태" },
+  { key: "badge", label: "배지" },
+  { key: "code", label: "코드" },
+  { key: "tag", label: "분류" },
+  { key: "time", label: "시간" },
+  { key: "avatar", label: "" },
+];
 
 /** 상태 점 색 */
 export type RowStatusTone = "success" | "error" | "warning" | "neutral";
@@ -77,6 +112,8 @@ export interface DomainTemplateProps {
   title: string;
   filters?: DomainFilter[];
   rows: DomainRow[];
+  /** 보일 열과 순서, 머리글 이름 (없으면 모든 열) */
+  columns?: DomainColumn[];
   /** 행이 없을 때 보일 문구 */
   emptyMessage?: string;
   /** 맨 뒤로 보낼 그룹 이름 (예: "팀 미표기") */
@@ -146,6 +183,7 @@ export default function DomainTemplate({
   title,
   filters = [],
   rows,
+  columns = defaultColumns,
   emptyMessage = "표시할 항목이 없어요.",
   lastGroup,
   groupOrder,
@@ -174,6 +212,98 @@ export default function DomainTemplate({
   }, [rows, lastGroup, groupOrder]);
 
   const visibleRows = selected === ALL ? rows : rows.filter((row) => row.groups?.includes(selected));
+
+  // 머리글과 행이 같은 열 너비를 쓰도록 columns에서 grid 값을 만들어요 (gap 1rem, 좌우 여백 2rem)
+  const gridStyle = {
+    gridTemplateColumns: columns.map((c) => columnSize[c.key].track).join(" "),
+    minWidth: `${columns.reduce((sum, c) => sum + columnSize[c.key].rem, 0) + (columns.length - 1) + 2}rem`,
+  };
+
+  function renderCell(key: ColumnKey, row: DomainRow) {
+    switch (key) {
+      case "name":
+        return row.accent ? (
+          <span
+            className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${accentColors[row.accent].chip}`}
+          >
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${accentColors[row.accent].dot}`} aria-hidden="true" />
+            <span className="truncate">{row.name}</span>
+          </span>
+        ) : (
+          <span className="truncate font-semibold">{row.name}</span>
+        );
+      case "description":
+        return row.preview ? (
+          <button
+            type="button"
+            onClick={() => setPreview(row.preview ?? null)}
+            title={row.descriptionHint}
+            className="truncate text-left text-ink hover:text-ink-strong hover:underline"
+          >
+            {row.description}
+          </button>
+        ) : row.href ? (
+          <a
+            href={row.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={row.descriptionHint}
+            className="truncate text-ink hover:text-ink-strong hover:underline"
+          >
+            {row.description}
+          </a>
+        ) : (
+          <span className="truncate text-ink" title={row.descriptionHint}>
+            {row.description}
+          </span>
+        );
+      case "status":
+        return (
+          <span className="flex items-center gap-2">
+            <span className={`h-2 w-2 shrink-0 rounded-full ${toneClass[row.status.tone]}`} aria-hidden="true" />
+            <span className="font-medium">{row.status.label}</span>
+            {row.status.detail && <span className="text-ink-muted">{row.status.detail}</span>}
+          </span>
+        );
+      case "badge":
+        return <span>{row.badge && <Badge {...row.badge} />}</span>;
+      case "code":
+        return (
+          <span className="flex items-center gap-1.5 font-mono text-ink-soft">
+            {row.code && (
+              <>
+                <CodeIcon />
+                {row.code}
+              </>
+            )}
+          </span>
+        );
+      case "tag":
+        return (
+          <span className="flex min-w-0 items-center gap-1.5 font-mono text-ink-soft">
+            {row.tag && (
+              <>
+                <TagIcon />
+                <span className="truncate">{row.tag}</span>
+              </>
+            )}
+          </span>
+        );
+      case "time":
+        return <span className="text-right text-ink-muted">{row.time}</span>;
+      case "avatar":
+        return (
+          <span
+            className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold ${
+              row.accent ? accentColors[row.accent].avatar : "bg-gradient-to-br from-avatar-from to-avatar-to"
+            }`}
+            aria-hidden="true"
+          >
+            {row.avatar}
+          </span>
+        );
+    }
+  }
 
   return (
     <section className="rounded-xl bg-surface p-5 text-ink-strong">
@@ -218,81 +348,28 @@ export default function DomainTemplate({
         ))}
       </div>
 
-      <ul className="mt-4 divide-y divide-line/10 overflow-x-auto rounded-lg border border-line/10">
-        {visibleRows.length === 0 && <li className="px-4 py-8 text-center text-sm text-ink-muted">{emptyMessage}</li>}
-        {visibleRows.map((row) => (
-          <li
-            key={row.id}
-            className="grid min-w-[56rem] grid-cols-[8rem_minmax(0,1fr)_8rem_8.5rem_5.5rem_8rem_auto_1.5rem] items-center gap-4 px-4 py-3 text-sm hover:bg-fill/[0.03]"
-          >
-            {row.accent ? (
-              <span
-                className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${accentColors[row.accent].chip}`}
-              >
-                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${accentColors[row.accent].dot}`} aria-hidden="true" />
-                <span className="truncate">{row.name}</span>
-              </span>
-            ) : (
-              <span className="truncate font-semibold">{row.name}</span>
-            )}
-            {row.preview ? (
-              <button
-                type="button"
-                onClick={() => setPreview(row.preview ?? null)}
-                title={row.descriptionHint}
-                className="truncate text-left text-ink hover:text-ink-strong hover:underline"
-              >
-                {row.description}
-              </button>
-            ) : row.href ? (
-              <a
-                href={row.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={row.descriptionHint}
-                className="truncate text-ink hover:text-ink-strong hover:underline"
-              >
-                {row.description}
-              </a>
-            ) : (
-              <span className="truncate text-ink" title={row.descriptionHint}>
-                {row.description}
-              </span>
-            )}
-            <span className="flex items-center gap-2">
-              <span className={`h-2 w-2 shrink-0 rounded-full ${toneClass[row.status.tone]}`} aria-hidden="true" />
-              <span className="font-medium">{row.status.label}</span>
-              {row.status.detail && <span className="text-ink-muted">{row.status.detail}</span>}
+      <div className="mt-4 overflow-x-auto rounded-lg border border-line/10">
+        <div
+          className="grid items-center gap-4 border-b border-line/10 px-4 py-2 text-xs font-medium text-ink-muted"
+          style={gridStyle}
+        >
+          {columns.map((c) => (
+            <span key={c.key} className={c.key === "time" ? "text-right" : undefined}>
+              {c.label}
             </span>
-            <span>{row.badge && <Badge {...row.badge} />}</span>
-            <span className="flex items-center gap-1.5 font-mono text-ink-soft">
-              {row.code && (
-                <>
-                  <CodeIcon />
-                  {row.code}
-                </>
-              )}
-            </span>
-            <span className="flex min-w-0 items-center gap-1.5 font-mono text-ink-soft">
-              {row.tag && (
-                <>
-                  <TagIcon />
-                  <span className="truncate">{row.tag}</span>
-                </>
-              )}
-            </span>
-            <span className="text-right text-ink-muted">{row.time}</span>
-            <span
-              className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold ${
-                row.accent ? accentColors[row.accent].avatar : "bg-gradient-to-br from-avatar-from to-avatar-to"
-              }`}
-              aria-hidden="true"
-            >
-              {row.avatar}
-            </span>
-          </li>
-        ))}
-      </ul>
+          ))}
+        </div>
+        <ul className="divide-y divide-line/10">
+          {visibleRows.length === 0 && <li className="px-4 py-8 text-center text-sm text-ink-muted">{emptyMessage}</li>}
+          {visibleRows.map((row) => (
+            <li key={row.id} className="grid items-center gap-4 px-4 py-3 text-sm hover:bg-fill/[0.03]" style={gridStyle}>
+              {columns.map((c) => (
+                <Fragment key={c.key}>{renderCell(c.key, row)}</Fragment>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <PreviewDrawer content={preview} onClose={closePreview} side={previewSide} />
     </section>

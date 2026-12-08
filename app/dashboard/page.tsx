@@ -18,6 +18,13 @@ export default function DashboardPage() {
         { label: "참고", value: `${count(3)}건` },
       ]}
       rows={notices.map(noticeToRow)}
+      columns={[
+        { key: "name", label: "우선순위" },
+        { key: "description", label: "제목" },
+        { key: "status", label: "상태" },
+        { key: "badge", label: "팀" },
+        { key: "tag", label: "게시일" },
+      ]}
       groupOrder={rawData.teams.map((t) => t.team)}
     />
   );

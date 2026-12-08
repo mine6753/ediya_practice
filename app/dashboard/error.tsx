@@ -15,10 +15,10 @@ export default function DashboardError({
 
   return (
     <div>
-      <h2 className="text-lg font-semibold">문제가 발생했어요.</h2>
+      <h2 className="text-heading font-semibold">문제가 발생했어요.</h2>
       <button
         onClick={() => retry()}
-        className="mt-4 rounded border border-black/20 px-3 py-1 text-sm dark:border-white/20"
+        className="mt-4 rounded border border-black/20 px-3 py-1 text-body dark:border-white/20"
       >
         다시 시도
       </button>

@@ -123,14 +123,14 @@ export default function Sidebar({ title = "매장 대시보드", planLabel = "Pr
       {/* 워크스페이스 */}
       <div className="flex items-center gap-2 px-4 pt-4 pb-3">
         <span className="h-5 w-5 shrink-0 rounded-full bg-gradient-to-br from-brand-from to-brand-to" aria-hidden="true" />
-        <span className="truncate text-sm font-semibold text-ink-strong">{title}</span>
+        <span className="truncate text-body font-semibold text-ink-strong">{title}</span>
         <span className="shrink-0 rounded-full bg-fill/10 px-2 py-0.5 text-[11px] font-medium text-ink-soft">{planLabel}</span>
         <ChevronsUpDown className="ml-auto h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
       </div>
 
       {/* 검색 */}
       <div className="px-3 pb-3">
-        <label className="flex items-center gap-2 rounded-lg border border-line/15 px-3 py-2 text-sm focus-within:border-line/40">
+        <label className="flex items-center gap-2 rounded-lg border border-line/15 px-3 py-2 text-body focus-within:border-line/40">
           <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
           <input
             ref={searchRef}
@@ -152,15 +152,15 @@ export default function Sidebar({ title = "매장 대시보드", planLabel = "Pr
 
       {/* 메뉴 */}
       <nav className="flex-1 overflow-y-auto px-2" aria-label="전역 메뉴">
-        {sections.length === 0 && <p className="px-3 py-2 text-sm text-ink-faint">검색 결과가 없어요.</p>}
+        {sections.length === 0 && <p className="px-3 py-2 text-body text-ink-faint">검색 결과가 없어요.</p>}
         {sections.map((section, i) => (
           <div key={section.title ?? `section-${i}`} className={i > 0 ? "mt-2 border-t border-line/10 pt-2" : ""}>
-            {section.title && <p className="px-3 pt-1 pb-1 text-xs font-medium text-ink-faint">{section.title}</p>}
+            {section.title && <p className="px-3 pt-1 pb-1 text-caption font-medium text-ink-faint">{section.title}</p>}
             <ul>
               {section.items.map((item, j) => {
                 const active = isActive(pathname, item.href);
                 const ItemIcon = item.icon;
-                const base = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm";
+                const base = "flex items-center gap-3 rounded-lg px-3 py-2 text-body";
                 const content = (
                   <>
                     <ItemIcon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.6} aria-hidden="true" />
@@ -195,7 +195,7 @@ export default function Sidebar({ title = "매장 대시보드", planLabel = "Pr
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-avatar-from to-avatar-to text-[11px] font-semibold text-ink-strong">
           {userName.slice(0, 1).toUpperCase()}
         </span>
-        <span className="truncate text-sm font-medium text-ink-strong">{userName}</span>
+        <span className="truncate text-body font-medium text-ink-strong">{userName}</span>
         <span className="ml-auto flex h-7 w-7 items-center justify-center rounded-full border border-line/15 text-ink-muted" aria-hidden="true">
           <Ellipsis className="h-4 w-4" />
         </span>

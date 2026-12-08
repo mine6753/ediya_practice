@@ -106,7 +106,7 @@ export default function Header() {
           <span
             key={menu}
             title="준비 중"
-            className="cursor-default rounded-md px-2.5 py-1 text-sm font-medium text-ink-soft hover:bg-fill/10 hover:text-ink-strong"
+            className="cursor-default rounded-md px-2.5 py-1 text-body font-medium text-ink-soft hover:bg-fill/10 hover:text-ink-strong"
           >
             {menu}
           </span>

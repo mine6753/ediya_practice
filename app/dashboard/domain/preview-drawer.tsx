@@ -78,14 +78,14 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
           <>
             <header className="flex items-start gap-3 border-b border-line/10 px-5 py-4">
               <div className="min-w-0 flex-1">
-                {view.eyebrow && <p className="text-xs text-ink-muted">{view.eyebrow}</p>}
-                <h3 className="mt-0.5 text-lg font-semibold text-ink-strong">{view.title}</h3>
+                {view.eyebrow && <p className="text-caption text-ink-muted">{view.eyebrow}</p>}
+                <h3 className="mt-0.5 text-heading font-semibold text-ink-strong">{view.title}</h3>
               </div>
               <a
                 href={view.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line/15 px-3 py-1.5 text-sm hover:border-line/30 hover:text-ink-strong"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line/15 px-3 py-1.5 text-body hover:border-line/30 hover:text-ink-strong"
               >
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 새 탭에서 열기
@@ -102,7 +102,7 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
 
             <div className="min-h-0 flex-1 overflow-y-auto">
             {(view.summary || view.keyPoints?.length || view.action || view.deadline) && (
-              <section className="space-y-3 px-5 py-4 text-sm">
+              <section className="space-y-3 px-5 py-4 text-body">
                 {view.summary && <p className="text-ink">{view.summary}</p>}
                 {view.keyPoints && view.keyPoints.length > 0 && (
                   <ul className="list-disc space-y-1 pl-5 text-ink-soft">
@@ -131,7 +131,7 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
             )}
 
             {view.body && (
-              <article className="whitespace-pre-wrap break-words border-t border-line/10 px-5 py-4 text-sm leading-7 text-ink">
+              <article className="whitespace-pre-wrap break-words border-t border-line/10 px-5 py-4 text-body leading-7 text-ink">
                 {view.body}
               </article>
             )}

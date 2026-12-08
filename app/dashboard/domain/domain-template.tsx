@@ -164,8 +164,8 @@ function Badge({ label, highlight }: { label: string; highlight?: boolean }) {
     <span
       className={
         highlight
-          ? "inline-flex items-center gap-1.5 rounded-full bg-accent/25 px-2.5 py-0.5 text-xs font-medium text-accent-fg"
-          : "inline-flex items-center gap-1.5 rounded-full border border-line/15 px-2.5 py-0.5 text-xs font-medium text-ink"
+          ? "inline-flex items-center gap-1.5 rounded-full bg-accent/25 px-2.5 py-0.5 text-badge font-medium text-accent-fg"
+          : "inline-flex items-center gap-1.5 rounded-full border border-line/15 px-2.5 py-0.5 text-badge font-medium text-ink"
       }
     >
       <span
@@ -223,7 +223,7 @@ export default function DomainTemplate({
         return row.accent ? (
           <span
             title={row.nameHint}
-            className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${accentColors[row.accent].chip}`}
+            className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-badge font-semibold ring-1 ring-inset ${accentColors[row.accent].chip}`}
           >
             {accentColors[row.accent].dot && (
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${accentColors[row.accent].dot}`} aria-hidden="true" />
@@ -240,7 +240,7 @@ export default function DomainTemplate({
         const text = (
           <>
             <span className="block truncate group-hover:underline">{row.description}</span>
-            {row.subtitle && <span className="mt-0.5 block truncate text-xs text-ink-muted">{row.subtitle}</span>}
+            {row.subtitle && <span className="mt-0.5 block truncate text-caption text-ink-muted">{row.subtitle}</span>}
           </>
         );
         return row.preview ? (
@@ -315,7 +315,7 @@ export default function DomainTemplate({
 
   return (
     <section className="rounded-xl bg-surface p-5 text-ink-strong">
-      <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-title font-semibold tracking-tight">{title}</h2>
 
       {groups.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="그룹 필터">
@@ -327,7 +327,7 @@ export default function DomainTemplate({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelected(name)}
-                className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-body font-medium transition-colors ${
                   active
                     ? "bg-ink-strong text-surface"
                     : "border border-line/15 text-ink-soft hover:border-line/30 hover:text-ink-strong"
@@ -342,14 +342,14 @@ export default function DomainTemplate({
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-2 rounded-full border border-line/20 px-3 py-1.5 text-sm font-medium">
+        <span className="inline-flex items-center gap-2 rounded-full border border-line/20 px-3 py-1.5 text-body font-medium">
           <FilterIcon />
           Add Filter
         </span>
         {filters.map((f) => (
           <span
             key={`${f.label}-${f.value}`}
-            className="rounded-full border border-dashed border-line/20 px-3 py-1.5 text-sm text-ink-muted"
+            className="rounded-full border border-dashed border-line/20 px-3 py-1.5 text-body text-ink-muted"
           >
             {f.label} {f.value}
           </span>
@@ -358,7 +358,7 @@ export default function DomainTemplate({
 
       <div className="mt-4 overflow-x-auto rounded-lg border border-line/10">
         <div
-          className="grid items-center gap-4 border-b border-line/10 px-4 py-2 text-xs font-medium text-ink-muted"
+          className="grid items-center gap-4 border-b border-line/10 px-4 py-2 text-caption font-medium text-ink-muted"
           style={gridStyle}
         >
           {columns.map((c) => (
@@ -368,9 +368,9 @@ export default function DomainTemplate({
           ))}
         </div>
         <ul className="divide-y divide-line/10">
-          {visibleRows.length === 0 && <li className="px-4 py-8 text-center text-sm text-ink-muted">{emptyMessage}</li>}
+          {visibleRows.length === 0 && <li className="px-4 py-8 text-center text-body text-ink-muted">{emptyMessage}</li>}
           {visibleRows.map((row) => (
-            <li key={row.id} className="grid items-center gap-4 px-4 py-3 text-sm hover:bg-fill/[0.03]" style={gridStyle}>
+            <li key={row.id} className="grid items-center gap-4 px-4 py-3 text-body hover:bg-fill/[0.03]" style={gridStyle}>
               {columns.map((c) => (
                 <Fragment key={c.key}>{renderCell(c.key, row)}</Fragment>
               ))}

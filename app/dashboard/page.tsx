@@ -3,7 +3,8 @@ import { noticeToRow } from "@/app/dashboard/domain/notice-rows";
 import { getAllNotices, rawData } from "@/data/schema";
 
 export default function DashboardPage() {
-  const notices = getAllNotices();
+  // 팀 순서와 상관없이 게시일 최신순 (같은 날이면 공지 번호가 큰 것이 먼저)
+  const notices = getAllNotices().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   const count = (p: 1 | 2 | 3) => notices.filter((n) => n.priority === p).length;
 
   return (

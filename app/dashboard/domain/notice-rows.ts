@@ -2,7 +2,7 @@
  * rawdata.json 공지를 대시보드 목록 행(DomainRow)으로 바꾸는 함수예요.
  * domain-template.tsx는 클라이언트 컴포넌트라, 서버에서 부르는 함수는 이 파일에 둬요.
  */
-import type { AccentColor, DomainRow, RowStatusTone } from "@/app/dashboard/domain/domain-template";
+import type { AccentColor, DomainRow } from "@/app/dashboard/domain/domain-template";
 import type { NoticeWithTeam, Priority } from "@/data/schema";
 
 /** 우선순위별 색 토큰 (theme/theme.css): 긴급 urgent, 중요 important, 참고 info */
@@ -17,13 +17,25 @@ function shortDate(date: string): string {
   return date.slice(5).replace("-", "/");
 }
 
-/** 마감일이 있으면 마감 표시, 없으면 할 일 유무로 상태를 정해요 */
+/**
+ * 공지 유형: 제목에 들어 있는 단어로 정해요. 위에서부터 먼저 맞는 유형을 쓰고, 없으면 "안내"예요.
+ * 유형을 늘리거나 단어를 바꾸려면 이 배열만 고치면 돼요.
+ */
+export const noticeTypes: { label: string; keywords: string[] }[] = [
+  { label: "출시", keywords: ["출시", "신메뉴"] },
+  { label: "중단", keywords: ["중단", "종료"] },
+  { label: "프로모션", keywords: ["프로모션", "콜라보", "이벤트"] },
+  { label: "교육", keywords: ["교육"] },
+  { label: "변경", keywords: ["변경", "조정", "리뉴얼"] },
+];
+
+export function noticeTypeOf(title: string): string {
+  return noticeTypes.find((t) => t.keywords.some((k) => title.includes(k)))?.label ?? "안내";
+}
+
+/** 마감일이 없는 공지의 상태 (마감일이 있으면 목록이 오늘 기준 D-day로 바꿔 보여줘요) */
 function statusOf(n: NoticeWithTeam): DomainRow["status"] {
-  if (n.deadline) {
-    const tone: RowStatusTone = n.priority === 1 ? "error" : "warning";
-    return { label: "마감", tone, detail: shortDate(n.deadline) };
-  }
-  if (n.action) return { label: "조치", tone: "warning" };
+  if (n.deadline) return { label: "마감일", tone: "neutral", detail: shortDate(n.deadline) };
   return { label: "안내", tone: "neutral" };
 }
 
@@ -31,9 +43,11 @@ function statusOf(n: NoticeWithTeam): DomainRow["status"] {
 export function noticeToRow(n: NoticeWithTeam): DomainRow {
   return {
     id: n.id,
-    name: n.priority_label,
+    name: noticeTypeOf(n.title),
+    nameHint: `우선순위: ${n.priority_label}`,
     accent: priorityAccent[n.priority],
     description: n.title,
+    subtitle: n.summary,
     descriptionHint: n.action ? `${n.summary}\n할 일: ${n.action}` : n.summary,
     href: n.url,
     preview: {
@@ -47,6 +61,7 @@ export function noticeToRow(n: NoticeWithTeam): DomainRow {
       body: n.body,
     },
     status: statusOf(n),
+    due: n.deadline,
     badge: { label: n.team },
     code: String(n.id),
     tag: shortDate(n.date),

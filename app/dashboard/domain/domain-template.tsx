@@ -22,7 +22,7 @@
  *     groupOrder={rawData.teams.map((t) => t.team)}
  *   />
  */
-import { Fragment, useCallback, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import PreviewDrawer, { type PreviewContent } from "@/app/dashboard/domain/preview-drawer";
 /** 강조 색 이름 (theme/theme.css의 우선순위 토큰과 짝) */
 export type AccentColor = "urgent" | "important" | "info";
@@ -82,8 +82,12 @@ export interface DomainRow {
   id: string | number;
   /** 첫 번째 열 (굵은 이름) */
   name: string;
+  /** 이름에 마우스를 올리면 보일 글 (예: 우선순위 "긴급") */
+  nameHint?: string;
   /** 두 번째 열 (설명, 길면 말줄임) */
   description: string;
+  /** 설명 아래 작은 글씨로 한 줄 더 보일 글 (예: 요약) */
+  subtitle?: string;
   /** 설명에 마우스를 올리면 보일 긴 글 (예: 요약) */
   descriptionHint?: string;
   /** 지정하면 설명이 이 주소로 가는 링크가 돼요 (새 탭) */
@@ -92,6 +96,8 @@ export interface DomainRow {
   preview?: PreviewContent;
   /** 상태 점 + 라벨 (예: Ready, Error) */
   status: { label: string; tone: RowStatusTone; detail?: string };
+  /** 마감일 YYYY-MM-DD. 있으면 status 대신 오늘 기준 "진행중 D-N" / "마감"으로 보여요 */
+  due?: string;
   /** 배지 (highlight면 파란 배지, 아니면 테두리 배지) */
   badge?: { label: string; highlight?: boolean };
   /** 고정폭 글꼴로 보이는 코드값 (예: 커밋 해시) */
@@ -133,6 +139,27 @@ const toneClass: Record<RowStatusTone, string> = {
   neutral: "bg-status-idle",
 };
 
+/** 오늘 날짜 YYYY-MM-DD (브라우저 시간대) */
+function localToday(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+const noSubscribe = () => () => {};
+
+/** 페이지는 미리 만들어 두기 때문에 오늘 날짜는 브라우저에서 읽어요. 미리 그릴 때는 null이에요 */
+function useToday(): string | null {
+  return useSyncExternalStore(noSubscribe, localToday, () => null);
+}
+
+/** 마감일로 상태를 정해요: 남았으면 진행중 D-N (3일 이내 빨강), 지났으면 마감 */
+function dueStatus(due: string, today: string | null): DomainRow["status"] {
+  const short = due.slice(5).replace("-", "/");
+  if (!today) return { label: "마감일", tone: "neutral", detail: short };
+  const days = Math.round((Date.parse(due) - Date.parse(today)) / 86_400_000);
+  if (days < 0) return { label: "마감", tone: "neutral", detail: short };
+  return { label: "진행중", tone: days <= 3 ? "error" : "success", detail: `D-${days}` };
+}
+
 function FilterIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -146,17 +173,6 @@ function CodeIcon() {
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <circle cx="8" cy="8" r="2.5" stroke="currentColor" strokeWidth="1.3" />
       <path d="M1 8h4.5M10.5 8H15" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function TagIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <circle cx="4.5" cy="3.5" r="1.5" stroke="currentColor" strokeWidth="1.3" />
-      <circle cx="4.5" cy="12.5" r="1.5" stroke="currentColor" strokeWidth="1.3" />
-      <circle cx="11.5" cy="5.5" r="1.5" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M4.5 5v6M11.5 7c0 3-7 2-7 4" stroke="currentColor" strokeWidth="1.3" />
     </svg>
   );
 }
@@ -191,6 +207,7 @@ export default function DomainTemplate({
 }: DomainTemplateProps) {
   const [selected, setSelected] = useState(ALL);
   const [preview, setPreview] = useState<PreviewContent | null>(null);
+  const today = useToday();
   const closePreview = useCallback(() => setPreview(null), []);
 
   // rows의 groups 값으로 버튼 목록을 만들어요 (groupOrder 순 또는 많은 순, lastGroup은 맨 뒤)
@@ -224,23 +241,33 @@ export default function DomainTemplate({
       case "name":
         return row.accent ? (
           <span
+            title={row.nameHint}
             className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${accentColors[row.accent].chip}`}
           >
             <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${accentColors[row.accent].dot}`} aria-hidden="true" />
             <span className="truncate">{row.name}</span>
           </span>
         ) : (
-          <span className="truncate font-semibold">{row.name}</span>
+          <span className="truncate font-semibold" title={row.nameHint}>
+            {row.name}
+          </span>
         );
-      case "description":
+      case "description": {
+        // 제목 한 줄 + (있으면) 요약 한 줄. 마우스를 올리면 제목에만 밑줄
+        const text = (
+          <>
+            <span className="block truncate group-hover:underline">{row.description}</span>
+            {row.subtitle && <span className="mt-0.5 block truncate text-xs text-ink-muted">{row.subtitle}</span>}
+          </>
+        );
         return row.preview ? (
           <button
             type="button"
             onClick={() => setPreview(row.preview ?? null)}
             title={row.descriptionHint}
-            className="truncate text-left text-ink hover:text-ink-strong hover:underline"
+            className="group min-w-0 text-left text-ink hover:text-ink-strong"
           >
-            {row.description}
+            {text}
           </button>
         ) : row.href ? (
           <a
@@ -248,23 +275,26 @@ export default function DomainTemplate({
             target="_blank"
             rel="noopener noreferrer"
             title={row.descriptionHint}
-            className="truncate text-ink hover:text-ink-strong hover:underline"
+            className="group min-w-0 text-ink hover:text-ink-strong"
           >
-            {row.description}
+            {text}
           </a>
         ) : (
-          <span className="truncate text-ink" title={row.descriptionHint}>
-            {row.description}
+          <span className="min-w-0 text-ink" title={row.descriptionHint}>
+            {text}
           </span>
         );
-      case "status":
+      }
+      case "status": {
+        const status = row.due ? dueStatus(row.due, today) : row.status;
         return (
           <span className="flex items-center gap-2">
-            <span className={`h-2 w-2 shrink-0 rounded-full ${toneClass[row.status.tone]}`} aria-hidden="true" />
-            <span className="font-medium">{row.status.label}</span>
-            {row.status.detail && <span className="text-ink-muted">{row.status.detail}</span>}
+            <span className={`h-2 w-2 shrink-0 rounded-full ${toneClass[status.tone]}`} aria-hidden="true" />
+            <span className="font-medium">{status.label}</span>
+            {status.detail && <span className="text-ink-muted">{status.detail}</span>}
           </span>
         );
+      }
       case "badge":
         return <span>{row.badge && <Badge {...row.badge} />}</span>;
       case "code":
@@ -280,14 +310,7 @@ export default function DomainTemplate({
         );
       case "tag":
         return (
-          <span className="flex min-w-0 items-center gap-1.5 font-mono text-ink-soft">
-            {row.tag && (
-              <>
-                <TagIcon />
-                <span className="truncate">{row.tag}</span>
-              </>
-            )}
-          </span>
+          <span className="truncate font-mono text-ink-soft">{row.tag}</span>
         );
       case "time":
         return <span className="text-right text-ink-muted">{row.time}</span>;

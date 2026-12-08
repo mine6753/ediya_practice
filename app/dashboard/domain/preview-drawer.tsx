@@ -2,7 +2,7 @@
 
 /**
  * 슬라이드 패널: 목록에서 항목을 누르면 페이지 이동 대신 화면 옆에서 밀려 나와요.
- * 위쪽에는 요약·핵심 내용·할 일을, 아래쪽에는 데이터에 들어 있는 공지 본문(body)을 보여줘요.
+ * 공지 요약·핵심 내용·할 일·마감을 보여주고, 데이터에 본문(body)이 있으면 그 아래에 이어서 보여줘요.
  * 원문 사이트는 로그인이 필요해 페이지 안에 불러오지 않고, "새 탭에서 열기" 버튼으로 열어요.
  */
 import { useEffect } from "react";
@@ -91,8 +91,9 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
               </button>
             </header>
 
+            <div className="min-h-0 flex-1 overflow-y-auto">
             {(content.summary || content.keyPoints?.length || content.action || content.deadline) && (
-              <section className="space-y-3 border-b border-white/10 px-5 py-4 text-sm">
+              <section className="space-y-3 px-5 py-4 text-sm">
                 {content.summary && <p className="text-neutral-200">{content.summary}</p>}
                 {content.keyPoints && content.keyPoints.length > 0 && (
                   <ul className="list-disc space-y-1 pl-5 text-neutral-300">
@@ -120,14 +121,11 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
               </section>
             )}
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-              {content.body ? (
-                <article className="whitespace-pre-wrap break-words text-sm leading-7 text-neutral-200">{content.body}</article>
-              ) : (
-                <p className="text-sm text-neutral-500">
-                  아직 본문이 없어요. rawdata.json의 이 공지에 body를 넣으면 여기에 보여요.
-                </p>
-              )}
+            {content.body && (
+              <article className="whitespace-pre-wrap break-words border-t border-white/10 px-5 py-4 text-sm leading-7 text-neutral-200">
+                {content.body}
+              </article>
+            )}
             </div>
           </>
         )}

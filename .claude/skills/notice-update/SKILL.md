@@ -28,9 +28,26 @@ AGENTS.md의 R-006에 따라 공지 데이터(`data/rawdata.json`)는 이 절차
    - `id`: 주소의 공지 번호 (`/board/notice/<id>`)
    - `date`: 게시일, `title`: 제목 (앞의 `[팀명]`은 떼고 팀 이름으로 따로 기록)
    - `summary`: 한두 문장 요약, `key_points`: 핵심 내용 목록
-   - `action`: 매장에서 해야 할 일, `deadline`: 마감일 (있을 때만)
+   - `action`: 매장에서 해야 할 일, `deadline`: 매장이 할 일의 마감일 (있을 때만)
+   - `timeline`: 공지의 단계를 날짜 순으로 (아래 "단계 기록" 참고)
    - `url`: `https://order.ediya.com/board/notice/<id>`
 3. 원문에 없는 내용은 만들지 않는다. 날짜나 대상이 불분명하면 검토 표에 "확인 필요"로 표시한다.
+
+### 단계 기록 (timeline)
+
+공지의 날짜가 무엇을 뜻하는지 단계로 적어요. 목록의 진행 칸이 이 값으로 "협의 마감 D-8", "출시 D-7", "판매 진행중 ~2/28"처럼 보여요.
+
+| kind | 뜻 | 예 |
+|---|---|---|
+| 마감 | 매장이 기한 안에 할 일 (협의·이수·신청·폐기) | `{ "kind": "마감", "date": "2026-12-16", "label": "협의" }` |
+| 출시 | 출시일 | `{ "kind": "출시", "date": "2027-01-07" }` |
+| 변경 | 가격·규격·일정·수량이 바뀌어 적용되는 날 | `{ "kind": "변경", "date": "2027-01-01", "label": "공급가" }` |
+| 기간 | 시작~끝이 있는 진행 기간 (`end` 필수) | `{ "kind": "기간", "date": "2027-01-07", "end": "2027-02-28", "label": "판매" }` |
+| 중단 / 재개 | 공급·판매를 멈추거나 다시 시작하는 날 | `{ "kind": "중단", "date": "2026-12-02", "label": "공급" }` |
+
+- 기준·가이드처럼 날짜와 상관없는 공지는 `timeline`을 넣지 않아요 (진행 칸에 "안내").
+- `label`은 2~4글자로 짧게 써요. 원문에 날짜가 없는 단계는 만들지 않아요.
+- `deadline`에는 마감 단계 중 가장 이른 날짜를 넣어요 (마감이 없으면 비워요).
 
 ## 3. 분류
 
@@ -72,7 +89,9 @@ AGENTS.md의 R-006에 따라 공지 데이터(`data/rawdata.json`)는 이 절차
      if(t.count!==t.notices.length)e.push(t.team+": count");
      if(t.urgent!==t.notices.filter(n=>n.priority===1).length)e.push(t.team+": urgent");
      t.notices.forEach(n=>{if(L[n.priority]!==n.priority_label)e.push(n.id+": priority_label");
-       if(n.deadline&&n.deadline<d.base_date)e.push(n.id+": 지난 마감");});});
+       if(n.deadline&&n.deadline<d.base_date)e.push(n.id+": 지난 마감");
+       (n.timeline||[]).forEach(s=>{if(!["마감","출시","변경","기간","중단","재개"].includes(s.kind))e.push(n.id+": timeline kind");
+         if(s.kind==="기간"&&!(s.end&&s.end>=s.date))e.push(n.id+": 기간 end");});});});
    if(sum!==d.total)e.push("total");console.log(e.length?e.join("\n"):"OK");'
    ```
 

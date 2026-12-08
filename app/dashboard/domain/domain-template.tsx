@@ -24,6 +24,7 @@
  */
 import { Fragment, useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import PreviewDrawer, { type PreviewContent } from "@/app/dashboard/domain/preview-drawer";
+import type { TimelineStep } from "@/data/schema";
 /** 강조 색 이름 (theme/theme.css의 우선순위 토큰과 짝) */
 export type AccentColor = "urgent" | "important" | "info";
 
@@ -47,7 +48,7 @@ export interface DomainColumn {
 const columnSize: Record<ColumnKey, { track: string; rem: number }> = {
   name: { track: "8rem", rem: 8 },
   description: { track: "minmax(0,1fr)", rem: 16 },
-  status: { track: "8rem", rem: 8 },
+  status: { track: "10rem", rem: 10 },
   badge: { track: "8.5rem", rem: 8.5 },
   code: { track: "5.5rem", rem: 5.5 },
   tag: { track: "8rem", rem: 8 },
@@ -96,8 +97,8 @@ export interface DomainRow {
   preview?: PreviewContent;
   /** 상태 점 + 라벨 (예: Ready, Error) */
   status: { label: string; tone: RowStatusTone; detail?: string };
-  /** 마감일 YYYY-MM-DD. 있으면 status 대신 오늘 기준 "진행중 D-N" / "마감"으로 보여요 */
-  due?: string;
+  /** 단계 목록. 있으면 status 대신 오늘 기준 가장 가까운 다음 단계를 보여요 (예: "협의 마감 D-8", "출시 D-7") */
+  steps?: TimelineStep[];
   /** 배지 (highlight면 파란 배지, 아니면 테두리 배지) */
   badge?: { label: string; highlight?: boolean };
   /** 고정폭 글꼴로 보이는 코드값 (예: 커밋 해시) */
@@ -151,13 +152,60 @@ function useToday(): string | null {
   return useSyncExternalStore(noSubscribe, localToday, () => null);
 }
 
-/** 마감일로 상태를 정해요: 남았으면 진행중 D-N (3일 이내 빨강), 지났으면 마감 */
-function dueStatus(due: string, today: string | null): DomainRow["status"] {
-  const short = due.slice(5).replace("-", "/");
-  if (!today) return { label: "마감일", tone: "neutral", detail: short };
-  const days = Math.round((Date.parse(due) - Date.parse(today)) / 86_400_000);
-  if (days < 0) return { label: "마감", tone: "neutral", detail: short };
-  return { label: "진행중", tone: days <= 3 ? "error" : "success", detail: `D-${days}` };
+const shortDate = (date: string) => date.slice(5).replace("-", "/");
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+const withLabel = (step: TimelineStep, word: string) => (step.label ? `${step.label} ${word}` : word);
+
+/** 다가오는 단계를 부를 말 (기간은 시작) */
+const upcomingWord: Record<TimelineStep["kind"], string> = {
+  마감: "마감",
+  출시: "출시",
+  변경: "적용",
+  기간: "시작",
+  중단: "중단",
+  재개: "재개",
+};
+/** 지난 단계를 부를 말 */
+const pastWord: Record<TimelineStep["kind"], string> = {
+  마감: "마감됨",
+  출시: "출시됨",
+  변경: "적용중",
+  기간: "종료",
+  중단: "중단",
+  재개: "재개",
+};
+
+/**
+ * 단계 목록으로 진행 칸을 정해요 (today는 YYYY-MM-DD).
+ * 1) 남은 마감이 있으면 가장 가까운 마감: "협의 마감 D-8" (3일 이내 빨강, 그 밖은 노랑)
+ * 2) 지금 진행 중인 기간이 있으면: "판매 진행중 ~2/28" (초록)
+ * 3) 다가오는 출시·적용·시작·중단·재개 중 가장 가까운 것: "출시 D-7" (노랑)
+ * 4) 모두 지났으면 마지막 단계: "출시됨", "적용중", "종료" 등 (회색)
+ */
+function stepStatus(steps: TimelineStep[], today: string | null): DomainRow["status"] {
+  // 날짜 순, 같은 날이면 마감 → 출시 → 변경 → 중단 → 재개 → 기간 순 (예: 1/8 출시가 1/8 판매 시작보다 먼저)
+  const kindOrder: TimelineStep["kind"][] = ["마감", "출시", "변경", "중단", "재개", "기간"];
+  const sorted = [...steps].sort((a, b) => a.date.localeCompare(b.date) || kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind));
+  if (!today) {
+    // 미리 그릴 때는 오늘을 모르니 첫 단계 날짜만 보여줘요
+    const first = sorted[0];
+    return { label: withLabel(first, first.kind), tone: "neutral", detail: shortDate(first.date) };
+  }
+  const deadline = sorted.find((s) => s.kind === "마감" && s.date >= today);
+  if (deadline) {
+    const d = daysBetween(today, deadline.date);
+    return { label: withLabel(deadline, "마감"), tone: d <= 3 ? "error" : "warning", detail: `D-${d}` };
+  }
+  const running = sorted.find((s) => s.kind === "기간" && s.date <= today && (s.end ?? s.date) >= today);
+  if (running) {
+    return { label: withLabel(running, "진행중"), tone: "success", detail: `~${shortDate(running.end ?? running.date)}` };
+  }
+  const next = sorted.find((s) => s.date > today);
+  if (next) {
+    return { label: withLabel(next, upcomingWord[next.kind]), tone: "warning", detail: `D-${daysBetween(today, next.date)}` };
+  }
+  const last = sorted[sorted.length - 1];
+  return { label: withLabel(last, pastWord[last.kind]), tone: "neutral", detail: shortDate(last.end ?? last.date) };
 }
 
 function FilterIcon() {
@@ -286,7 +334,7 @@ export default function DomainTemplate({
         );
       }
       case "status": {
-        const status = row.due ? dueStatus(row.due, today) : row.status;
+        const status = row.steps?.length ? stepStatus(row.steps, today) : row.status;
         return (
           <span className="flex items-center gap-2">
             <span className={`h-2 w-2 shrink-0 rounded-full ${toneClass[status.tone]}`} aria-hidden="true" />

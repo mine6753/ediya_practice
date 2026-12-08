@@ -21,6 +21,20 @@ export type PriorityLabel = "긴급" | "중요" | "참고";
 /** 우선순위 기준 설명 (키 예: "1_긴급") */
 export type PriorityRule = Record<`${Priority}_${PriorityLabel}`, string>;
 
+/** 공지 단계 종류: 마감(매장이 할 일의 기한) · 출시 · 변경(적용일) · 기간(시작~끝) · 중단 · 재개 */
+export type StepKind = "마감" | "출시" | "변경" | "기간" | "중단" | "재개";
+
+/** 공지 단계 하나 (예: 협의 마감 12/16 → 출시 1/7 → 판매 기간 1/7~2/28) */
+export interface TimelineStep {
+  kind: StepKind;
+  /** 그 단계의 날짜 YYYY-MM-DD. 기간이면 시작일 */
+  date: string;
+  /** 기간의 끝날 YYYY-MM-DD (kind가 "기간"일 때만) */
+  end?: string;
+  /** 짧은 이름 (예: "협의", "판매", "픽업 할인"). 목록에 "협의 마감 D-8"처럼 붙어요 */
+  label?: string;
+}
+
 /** 공지 한 건 */
 export interface Notice {
   /** 공지 고유 번호 */
@@ -41,6 +55,8 @@ export interface Notice {
   action?: string;
   /** 마감일 YYYY-MM-DD (없는 공지도 있어요) */
   deadline?: string;
+  /** 공지의 단계들 (날짜 순). 있으면 목록 진행 칸이 가장 가까운 다음 단계를 보여줘요 */
+  timeline?: TimelineStep[];
   /** 공지 본문 (선택). 줄바꿈은 \n 으로 넣으면 그대로 보여요 */
   body?: string;
   /** 원문 링크 */

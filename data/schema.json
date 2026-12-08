@@ -4,64 +4,279 @@
   "title": "RawData",
   "description": "팀별로 묶은 이디야 공지 데이터 (rawdata.json)",
   "type": "object",
-  "required": ["source", "base_date", "priority_rule", "excluded", "total", "teams"],
+  "required": [
+    "source",
+    "base_date",
+    "priority_rule",
+    "excluded",
+    "total",
+    "teams"
+  ],
   "additionalProperties": false,
   "properties": {
-    "source": { "type": "string", "description": "원본 출처" },
-    "base_date": { "type": "string", "format": "date", "description": "기준일 (YYYY-MM-DD)" },
+    "source": {
+      "type": "string",
+      "description": "원본 출처"
+    },
+    "base_date": {
+      "type": "string",
+      "format": "date",
+      "description": "기준일 (YYYY-MM-DD)"
+    },
     "priority_rule": {
       "type": "object",
       "description": "우선순위 기준 설명",
-      "required": ["1_긴급", "2_중요", "3_참고"],
+      "required": [
+        "1_긴급",
+        "2_중요",
+        "3_참고"
+      ],
       "additionalProperties": false,
       "properties": {
-        "1_긴급": { "type": "string" },
-        "2_중요": { "type": "string" },
-        "3_참고": { "type": "string" }
+        "1_긴급": {
+          "type": "string"
+        },
+        "2_중요": {
+          "type": "string"
+        },
+        "3_참고": {
+          "type": "string"
+        }
       }
     },
-    "excluded": { "type": "string", "description": "제외한 공지에 대한 설명" },
-    "total": { "type": "integer", "minimum": 0, "description": "전체 공지 수" },
+    "excluded": {
+      "type": "string",
+      "description": "제외한 공지에 대한 설명"
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "전체 공지 수"
+    },
     "teams": {
       "type": "array",
-      "items": { "$ref": "#/$defs/TeamGroup" }
+      "items": {
+        "$ref": "#/$defs/TeamGroup"
+      }
     }
   },
   "$defs": {
     "TeamGroup": {
       "type": "object",
-      "required": ["rank", "team", "count", "urgent", "notices"],
+      "required": [
+        "rank",
+        "team",
+        "count",
+        "urgent",
+        "notices"
+      ],
       "additionalProperties": false,
       "properties": {
-        "rank": { "type": "integer", "minimum": 1, "description": "팀 순위" },
-        "team": { "type": "string", "description": "팀 이름" },
-        "count": { "type": "integer", "minimum": 0, "description": "이 팀 공지 수" },
-        "urgent": { "type": "integer", "minimum": 0, "description": "이 팀의 긴급 공지 수" },
-        "notices": { "type": "array", "items": { "$ref": "#/$defs/Notice" } }
+        "rank": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "팀 순위"
+        },
+        "team": {
+          "type": "string",
+          "description": "팀 이름"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "이 팀 공지 수"
+        },
+        "urgent": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "이 팀의 긴급 공지 수"
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Notice"
+          }
+        }
       }
     },
     "Notice": {
       "type": "object",
-      "required": ["id", "priority", "priority_label", "date", "title", "summary", "url"],
+      "required": [
+        "id",
+        "priority",
+        "priority_label",
+        "date",
+        "title",
+        "summary",
+        "url"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "integer", "description": "공지 고유 번호" },
-        "priority": { "type": "integer", "enum": [1, 2, 3], "description": "1 긴급, 2 중요, 3 참고" },
-        "priority_label": { "type": "string", "enum": ["긴급", "중요", "참고"] },
-        "date": { "type": "string", "format": "date", "description": "게시일" },
-        "title": { "type": "string", "description": "공지 제목" },
-        "summary": { "type": "string", "description": "요약" },
-        "key_points": { "type": "array", "items": { "type": "string" }, "description": "핵심 내용" },
-        "action": { "type": "string", "description": "매장에서 해야 할 일" },
-        "deadline": { "type": "string", "format": "date", "description": "마감일" },
-        "body": { "type": "string", "description": "공지 본문 (줄바꿈은 \\n)" },
-        "url": { "type": "string", "format": "uri", "description": "원문 링크" }
+        "id": {
+          "type": "integer",
+          "description": "공지 고유 번호"
+        },
+        "priority": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "description": "1 긴급, 2 중요, 3 참고"
+        },
+        "priority_label": {
+          "type": "string",
+          "enum": [
+            "긴급",
+            "중요",
+            "참고"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "게시일"
+        },
+        "title": {
+          "type": "string",
+          "description": "공지 제목"
+        },
+        "summary": {
+          "type": "string",
+          "description": "요약"
+        },
+        "key_points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "핵심 내용"
+        },
+        "action": {
+          "type": "string",
+          "description": "매장에서 해야 할 일"
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date",
+          "description": "마감일"
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TimelineStep"
+          },
+          "description": "공지 단계 (날짜 순)"
+        },
+        "body": {
+          "type": "string",
+          "description": "공지 본문 (줄바꿈은 \\n)"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "원문 링크"
+        }
       },
       "allOf": [
-        { "if": { "properties": { "priority": { "const": 1 } } }, "then": { "properties": { "priority_label": { "const": "긴급" } } } },
-        { "if": { "properties": { "priority": { "const": 2 } } }, "then": { "properties": { "priority_label": { "const": "중요" } } } },
-        { "if": { "properties": { "priority": { "const": 3 } } }, "then": { "properties": { "priority_label": { "const": "참고" } } } }
+        {
+          "if": {
+            "properties": {
+              "priority": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "priority_label": {
+                "const": "긴급"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "priority": {
+                "const": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "priority_label": {
+                "const": "중요"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "priority": {
+                "const": 3
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "priority_label": {
+                "const": "참고"
+              }
+            }
+          }
+        }
       ]
+    },
+    "TimelineStep": {
+      "type": "object",
+      "required": [
+        "kind",
+        "date"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "마감",
+            "출시",
+            "변경",
+            "기간",
+            "중단",
+            "재개"
+          ],
+          "description": "단계 종류"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "단계 날짜 (기간이면 시작일)"
+        },
+        "end": {
+          "type": "string",
+          "format": "date",
+          "description": "기간의 끝날 (기간일 때만)"
+        },
+        "label": {
+          "type": "string",
+          "description": "짧은 이름 (예: 협의, 판매)"
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "기간"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "end"
+        ]
+      }
     }
   }
 }

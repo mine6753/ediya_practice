@@ -3,7 +3,7 @@
  * domain-template.tsx는 클라이언트 컴포넌트라, 서버에서 부르는 함수는 이 파일에 둬요.
  */
 import type { AccentColor, DomainRow } from "@/app/dashboard/domain/domain-template";
-import type { NoticeWithTeam, Priority } from "@/data/schema";
+import type { NoticeWithTeam, Priority, TimelineStep } from "@/data/schema";
 
 /** 우선순위별 색 토큰 (theme/theme.css): 긴급 urgent, 중요 important, 참고 info */
 export const priorityAccent: Record<Priority, AccentColor> = {
@@ -33,10 +33,14 @@ export function noticeTypeOf(title: string): string {
   return noticeTypes.find((t) => t.keywords.some((k) => title.includes(k)))?.label ?? "안내";
 }
 
-/** 마감일이 없는 공지의 상태 (마감일이 있으면 목록이 오늘 기준 D-day로 바꿔 보여줘요) */
-function statusOf(n: NoticeWithTeam): DomainRow["status"] {
-  if (n.deadline) return { label: "마감일", tone: "neutral", detail: shortDate(n.deadline) };
-  return { label: "안내", tone: "neutral" };
+/**
+ * 진행 칸에 쓸 단계 목록. timeline이 있으면 그대로 쓰고,
+ * 아직 없는 공지는 deadline을 마감 단계 하나로 봐요 (timeline은 /notice-update 때 채워요).
+ */
+function stepsOf(n: NoticeWithTeam): TimelineStep[] | undefined {
+  if (n.timeline?.length) return n.timeline;
+  if (n.deadline) return [{ kind: "마감", date: n.deadline }];
+  return undefined;
 }
 
 /** 공지 한 건을 템플릿 행으로 바꿔요 */
@@ -60,8 +64,8 @@ export function noticeToRow(n: NoticeWithTeam): DomainRow {
       deadline: n.deadline,
       body: n.body,
     },
-    status: statusOf(n),
-    due: n.deadline,
+    status: { label: "안내", tone: "neutral" },
+    steps: stepsOf(n),
     badge: { label: n.team },
     code: String(n.id),
     tag: shortDate(n.date),

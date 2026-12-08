@@ -7,6 +7,7 @@
  * root layout(app/layout.tsx)에 배치돼 모든 페이지에서 보여요.
  * 메뉴는 아래 navSections 배열만 고치면 돼요. 아이콘은 lucide-react를 써요 (https://lucide.dev/icons).
  * href가 없는 항목은 아직 페이지가 없어서 "준비 중"으로 흐리게 보여요.
+ * 헤더의 사이드바 아이콘이 <html data-sidebar="collapsed">를 붙이면 왼쪽으로 밀려 숨어요 (in-data-[sidebar=collapsed] 클래스).
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -92,7 +93,8 @@ export default function Sidebar({ title = "매장 대시보드", planLabel = "Pr
     function onKeyDown(e: KeyboardEvent) {
       const target = e.target as HTMLElement;
       const typing = target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
-      if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "f") {
+      const collapsed = document.documentElement.dataset.sidebar === "collapsed";
+      if (!typing && !collapsed && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "f") {
         e.preventDefault();
         searchRef.current?.focus();
       }
@@ -114,7 +116,10 @@ export default function Sidebar({ title = "매장 대시보드", planLabel = "Pr
     .filter((section) => section.items.length > 0);
 
   return (
-    <aside className="sticky top-0 z-[60] flex h-screen w-64 shrink-0 flex-col border-r border-line/10 bg-surface text-ink">
+    <aside
+      id="global-sidebar"
+      className="sticky top-0 z-[60] flex h-screen w-64 shrink-0 flex-col border-r border-line/10 bg-surface text-ink transition-[margin,visibility] duration-200 ease-out in-data-[sidebar=collapsed]:invisible in-data-[sidebar=collapsed]:-ml-64"
+    >
       {/* 워크스페이스 */}
       <div className="flex items-center gap-2 px-4 pt-4 pb-3">
         <span className="h-5 w-5 shrink-0 rounded-full bg-gradient-to-br from-brand-from to-brand-to" aria-hidden="true" />

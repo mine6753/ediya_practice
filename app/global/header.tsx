@@ -5,7 +5,8 @@
  *
  * 왼쪽부터 사이드바 아이콘, 뒤로/앞으로 화살표, 메뉴(파일·편집·보기·도움말) 순서예요.
  * root layout(app/layout.tsx)에서 사이드바 오른쪽 본문 영역 맨 위에 배치돼 모든 페이지에서 보여요.
- * 뒤로/앞으로는 브라우저 방문 기록으로 이동해요. 사이드바 아이콘과 메뉴는 아직 기능이 없어서 "준비 중"이에요.
+ * 사이드바 아이콘은 <html>의 data-sidebar 값을 "collapsed"로 바꿔 사이드바를 접고 펴요 (사이드바는 CSS로만 반응해요).
+ * 뒤로/앞으로는 브라우저 방문 기록으로 이동해요. 메뉴는 아직 기능이 없어서 "준비 중"이에요.
  * 메뉴는 아래 menus 배열만 고치면 돼요. 아이콘은 lucide-react를 써요.
  */
 import { useRouter } from "next/navigation";
@@ -28,6 +29,14 @@ export default function Header() {
   const router = useRouter();
   const [canGoBack, setCanGoBack] = useState(true);
   const [canGoForward, setCanGoForward] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  function toggleSidebar() {
+    const next = !sidebarOpen;
+    setSidebarOpen(next);
+    if (next) delete document.documentElement.dataset.sidebar;
+    else document.documentElement.dataset.sidebar = "collapsed";
+  }
 
   useEffect(() => {
     const nav = getNavigation();
@@ -47,9 +56,17 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 flex h-11 shrink-0 items-center gap-1 border-b border-line/10 bg-surface px-3 text-ink">
-      <span className={`${iconButton} ${disabled}`} title="준비 중" aria-label="사이드바 열고 닫기 (준비 중)">
+      <button
+        type="button"
+        onClick={toggleSidebar}
+        aria-expanded={sidebarOpen}
+        aria-controls="global-sidebar"
+        aria-label={sidebarOpen ? "사이드바 접기" : "사이드바 펴기"}
+        title={sidebarOpen ? "사이드바 접기" : "사이드바 펴기"}
+        className={`${iconButton} ${enabled}`}
+      >
         <PanelLeft className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-      </span>
+      </button>
 
       <button
         type="button"

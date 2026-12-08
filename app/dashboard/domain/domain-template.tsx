@@ -302,7 +302,7 @@ export default function DomainTemplate({
       case "avatar":
         return (
           <span
-            className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold ${
+            className={`flex h-6 w-6 items-center justify-center rounded-full text-badge font-semibold ${
               row.accent ? accentColors[row.accent].avatar : "bg-gradient-to-br from-avatar-from to-avatar-to"
             }`}
             aria-hidden="true"

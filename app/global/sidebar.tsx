@@ -121,10 +121,10 @@ export default function Sidebar({ title = "매장 대시보드", planLabel = "Pr
       className="sticky top-0 z-[60] flex h-screen w-64 shrink-0 flex-col border-r border-line/10 bg-surface text-ink transition-[margin,visibility] duration-200 ease-out in-data-[sidebar=collapsed]:invisible in-data-[sidebar=collapsed]:-ml-64"
     >
       {/* 워크스페이스 */}
-      <div className="flex items-center gap-2 px-4 pt-4 pb-3">
+      <div className="flex items-center gap-1.5 px-4 pt-4 pb-3">
         <span className="h-5 w-5 shrink-0 rounded-full bg-gradient-to-br from-brand-from to-brand-to" aria-hidden="true" />
         <span className="truncate text-body font-semibold text-ink-strong">{title}</span>
-        <span className="shrink-0 rounded-full bg-fill/10 px-2 py-0.5 text-[11px] font-medium text-ink-soft">{planLabel}</span>
+        <span className="shrink-0 rounded-full bg-fill/10 px-2 py-0.5 text-badge font-medium text-ink-soft">{planLabel}</span>
         <ChevronsUpDown className="ml-auto h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
       </div>
 
@@ -146,7 +146,7 @@ export default function Sidebar({ title = "매장 대시보드", planLabel = "Pr
             aria-label="메뉴 검색"
             className="min-w-0 flex-1 bg-transparent text-ink-strong outline-none placeholder:text-ink-faint"
           />
-          <kbd className="rounded border border-line/15 px-1.5 text-[11px] font-medium text-ink-muted">F</kbd>
+          <kbd className="rounded border border-line/15 px-1.5 text-badge font-medium text-ink-muted">F</kbd>
         </label>
       </div>
 
@@ -192,7 +192,7 @@ export default function Sidebar({ title = "매장 대시보드", planLabel = "Pr
 
       {/* 사용자 */}
       <div className="flex items-center gap-2 border-t border-line/10 px-4 py-3">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-avatar-from to-avatar-to text-[11px] font-semibold text-ink-strong">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-avatar-from to-avatar-to text-badge font-semibold text-ink-strong">
           {userName.slice(0, 1).toUpperCase()}
         </span>
         <span className="truncate text-body font-medium text-ink-strong">{userName}</span>

@@ -27,7 +27,9 @@
   /* 페이지 기본 글자 (body) */
   --color-foreground: var(--foreground);
 
-  --font-sans: var(--font-geist-sans);
+  /* 기본 글꼴: 프리젠테이션 (@font-face 는 app/globals.css). font-sans 유틸리티와 body 가 같이 써요 */
+  --font-sans: "Freesentation", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  /* 고정폭 글꼴: Geist Mono (app/layout.tsx 에서 불러옴). 날짜·기간 열 */
   --font-mono: var(--font-geist-mono);
 }
 

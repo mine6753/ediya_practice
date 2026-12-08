@@ -5,7 +5,7 @@
  * 공지 요약·핵심 내용·할 일·마감을 보여주고, 데이터에 본문(body)이 있으면 그 아래에 이어서 보여줘요.
  * 원문 사이트는 로그인이 필요해 페이지 안에 불러오지 않고, "새 탭에서 열기" 버튼으로 열어요.
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ExternalLink, X } from "lucide-react";
 
 export interface PreviewContent {
@@ -26,12 +26,21 @@ export interface PreviewContent {
 export interface PreviewDrawerProps {
   content: PreviewContent | null;
   onClose: () => void;
-  /** 패널이 나오는 쪽. left면 전역 사이드바 바로 옆에서 나와요 */
+  /**
+   * 패널이 나오는 쪽. left면 전역 사이드바 바로 옆에서 나와요.
+   * 사이드바를 접으면(<html data-sidebar="collapsed">) 화면 왼쪽 끝에 붙어요.
+   * 닫힌 패널이 사이드바 자리에 남아 접힌 상태에서 번쩍이지 않게 하려는 거예요.
+   */
   side?: "left" | "right";
 }
 
 export default function PreviewDrawer({ content, onClose, side = "left" }: PreviewDrawerProps) {
   const open = content !== null;
+
+  // 닫히는 동안(밀려 들어가는 0.3초)에도 마지막 내용을 그대로 보여줘요. 안 그러면 빈 패널이 미끄러져 나가요
+  const [lastContent, setLastContent] = useState(content);
+  if (content !== null && content !== lastContent) setLastContent(content);
+  const view = content ?? lastContent;
 
   // Esc로 닫고, 열려 있는 동안 뒤쪽 스크롤을 막아요
   useEffect(() => {
@@ -48,7 +57,7 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
 
   const position =
     side === "left"
-      ? `left-64 border-r ${open ? "visible translate-x-0" : "invisible -translate-x-full"}`
+      ? `left-64 border-r in-data-[sidebar=collapsed]:left-0 ${open ? "visible translate-x-0" : "invisible -translate-x-full"}`
       : `right-0 border-l ${open ? "visible translate-x-0" : "invisible translate-x-full"}`;
 
   return (
@@ -61,19 +70,19 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={content?.title ?? "미리보기"}
+        aria-label={view?.title ?? "미리보기"}
         aria-hidden={!open}
-        className={`fixed top-0 z-50 flex h-screen w-[min(48rem,calc(100vw-16rem))] flex-col border-line/10 bg-surface-raised text-ink shadow-2xl transition-[transform,visibility] duration-300 ease-out ${position}`}
+        className={`fixed top-0 z-50 flex h-screen w-[min(48rem,calc(100vw-16rem))] flex-col in-data-[sidebar=collapsed]:w-[min(48rem,100vw)] border-line/10 bg-surface-raised text-ink shadow-2xl transition-[translate,visibility] duration-300 ease-out ${position}`}
       >
-        {content && (
+        {view && (
           <>
             <header className="flex items-start gap-3 border-b border-line/10 px-5 py-4">
               <div className="min-w-0 flex-1">
-                {content.eyebrow && <p className="text-xs text-ink-muted">{content.eyebrow}</p>}
-                <h3 className="mt-0.5 text-lg font-semibold text-ink-strong">{content.title}</h3>
+                {view.eyebrow && <p className="text-xs text-ink-muted">{view.eyebrow}</p>}
+                <h3 className="mt-0.5 text-lg font-semibold text-ink-strong">{view.title}</h3>
               </div>
               <a
-                href={content.url}
+                href={view.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line/15 px-3 py-1.5 text-sm hover:border-line/30 hover:text-ink-strong"
@@ -92,28 +101,28 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
             </header>
 
             <div className="min-h-0 flex-1 overflow-y-auto">
-            {(content.summary || content.keyPoints?.length || content.action || content.deadline) && (
+            {(view.summary || view.keyPoints?.length || view.action || view.deadline) && (
               <section className="space-y-3 px-5 py-4 text-sm">
-                {content.summary && <p className="text-ink">{content.summary}</p>}
-                {content.keyPoints && content.keyPoints.length > 0 && (
+                {view.summary && <p className="text-ink">{view.summary}</p>}
+                {view.keyPoints && view.keyPoints.length > 0 && (
                   <ul className="list-disc space-y-1 pl-5 text-ink-soft">
-                    {content.keyPoints.map((point) => (
+                    {view.keyPoints.map((point) => (
                       <li key={point}>{point}</li>
                     ))}
                   </ul>
                 )}
-                {(content.action || content.deadline) && (
+                {(view.action || view.deadline) && (
                   <div className="flex flex-wrap gap-x-6 gap-y-1 rounded-lg bg-fill/5 px-3 py-2">
-                    {content.action && (
+                    {view.action && (
                       <p>
                         <span className="text-ink-muted">할 일 </span>
-                        {content.action}
+                        {view.action}
                       </p>
                     )}
-                    {content.deadline && (
+                    {view.deadline && (
                       <p>
                         <span className="text-ink-muted">마감 </span>
-                        {content.deadline}
+                        {view.deadline}
                       </p>
                     )}
                   </div>
@@ -121,9 +130,9 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
               </section>
             )}
 
-            {content.body && (
+            {view.body && (
               <article className="whitespace-pre-wrap break-words border-t border-line/10 px-5 py-4 text-sm leading-7 text-ink">
-                {content.body}
+                {view.body}
               </article>
             )}
             </div>

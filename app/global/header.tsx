@@ -1,0 +1,86 @@
+"use client";
+
+/**
+ * 전역 헤더 (다크 테마)
+ *
+ * 왼쪽부터 사이드바 아이콘, 뒤로/앞으로 화살표, 메뉴(파일·편집·보기·도움말) 순서예요.
+ * root layout(app/layout.tsx)에서 사이드바 오른쪽 본문 영역 맨 위에 배치돼 모든 페이지에서 보여요.
+ * 뒤로/앞으로는 브라우저 방문 기록으로 이동해요. 사이드바 아이콘과 메뉴는 아직 기능이 없어서 "준비 중"이에요.
+ * 메뉴는 아래 menus 배열만 고치면 돼요. 아이콘은 lucide-react를 써요.
+ */
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, PanelLeft } from "lucide-react";
+
+const menus = ["파일", "편집", "보기", "도움말"];
+
+/** 브라우저의 Navigation API가 있으면 앞으로 갈 기록이 있는지 알려줘요 (없는 브라우저에서는 항상 켜 둬요). */
+interface NavigationLike extends EventTarget {
+  canGoBack: boolean;
+  canGoForward: boolean;
+}
+
+function getNavigation(): NavigationLike | undefined {
+  return (window as unknown as { navigation?: NavigationLike }).navigation;
+}
+
+export default function Header() {
+  const router = useRouter();
+  const [canGoBack, setCanGoBack] = useState(true);
+  const [canGoForward, setCanGoForward] = useState(true);
+
+  useEffect(() => {
+    const nav = getNavigation();
+    if (!nav) return;
+    const sync = () => {
+      setCanGoBack(nav.canGoBack);
+      setCanGoForward(nav.canGoForward);
+    };
+    sync();
+    nav.addEventListener("currententrychange", sync);
+    return () => nav.removeEventListener("currententrychange", sync);
+  }, []);
+
+  const iconButton = "flex h-7 w-7 items-center justify-center rounded-md";
+  const enabled = "text-ink-muted hover:bg-fill/10 hover:text-ink-strong";
+  const disabled = "cursor-not-allowed text-ink-faint/60";
+
+  return (
+    <header className="sticky top-0 z-50 flex h-11 shrink-0 items-center gap-1 border-b border-line/10 bg-surface px-3 text-ink">
+      <span className={`${iconButton} ${disabled}`} title="준비 중" aria-label="사이드바 열고 닫기 (준비 중)">
+        <PanelLeft className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+      </span>
+
+      <button
+        type="button"
+        onClick={() => router.back()}
+        disabled={!canGoBack}
+        aria-label="뒤로"
+        className={`${iconButton} ${canGoBack ? enabled : disabled}`}
+      >
+        <ChevronLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={() => router.forward()}
+        disabled={!canGoForward}
+        aria-label="앞으로"
+        className={`${iconButton} ${canGoForward ? enabled : disabled}`}
+      >
+        <ChevronRight className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+      </button>
+
+      <nav className="ml-3 flex items-center gap-1" aria-label="상단 메뉴">
+        {menus.map((menu) => (
+          <span
+            key={menu}
+            title="준비 중"
+            className="cursor-default rounded-md px-2.5 py-1 text-sm font-medium text-ink-soft hover:bg-fill/10 hover:text-ink-strong"
+          >
+            {menu}
+          </span>
+        ))}
+      </nav>
+    </header>
+  );
+}

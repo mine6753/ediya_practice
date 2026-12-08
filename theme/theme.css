@@ -1,0 +1,62 @@
+/*
+ * theme/theme.css — 앱 색상 토큰 (임시 버전)
+ *
+ * 색을 고를 때 이 파일의 토큰과 주석의 용도를 먼저 참고해요 (AGENTS.md 4. 개발 방식).
+ * @theme 안의 --color-* 는 Tailwind 유틸리티로 바로 쓸 수 있어요.
+ *   예: --color-surface → bg-surface, text-surface, border-surface
+ * 지금 화면에 쓰인 색을 그대로 옮긴 값이라, 이 파일을 추가해도 화면은 바뀌지 않아요.
+ */
+
+/* 페이지 기본 배경/글자 (라이트·다크 자동 전환) */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+@theme inline {
+  /* 페이지 전체 배경 (body) */
+  --color-background: var(--background);
+  /* 페이지 기본 글자 (body) */
+  --color-foreground: var(--foreground);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  /* 사이드바·대시보드 카드처럼 어두운 패널의 배경 (Vercel 스타일) */
+  --color-surface: #000000;
+  /* 슬라이드 패널(공지 미리보기) 배경 */
+  --color-surface-raised: #0a0a0a;
+  /* 어두운 패널 위 구분선·테두리 (white/10 정도) */
+  --color-line: rgb(255 255 255 / 0.1);
+  /* 어두운 패널 위 본문 글자 */
+  --color-ink: #e5e5e5;
+  /* 어두운 패널 위 보조 글자 (메타 정보, 섹션 제목) */
+  --color-ink-muted: #a3a3a3;
+  /* 비활성·준비 중 메뉴 글자 */
+  --color-ink-faint: #737373;
+  /* 사이드바 활성 메뉴 배경 (옅은 회색) */
+  --color-nav-active: rgb(255 255 255 / 0.1);
+
+  /* 우선순위 긴급 (배지 글자/점) */
+  --color-priority-urgent: #f87171;
+  /* 우선순위 중요 (배지 글자/점) */
+  --color-priority-important: #fbbf24;
+  /* 우선순위 참고 (배지 글자/점) */
+  --color-priority-info: #94a3b8;
+
+  /* 상태 점: 정상/완료 */
+  --color-status-ok: #34d399;
+  /* 상태 점: 주의/조치 필요 */
+  --color-status-warn: #fbbf24;
+  /* 상태 점: 오류/긴급 마감 */
+  --color-status-error: #ef4444;
+}

@@ -1,8 +1,25 @@
 import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Sidebar from "@/app/global/sidebar";
 import Header from "@/app/global/header";
+
+/**
+ * 기본 글꼴: 프리젠테이션 (Freesentation, 제작 이주임, SIL 오픈폰트라이선스(OFL)). 원본은 눈누(noonnu.cc/font_page/1369).
+ * 화면에서 쓰는 굵기(400·500·600)만 app/fonts 에 두고, <html> 에 적용해 페이지 전체가 이 글꼴을 써요.
+ * 다른 굵기가 필요하면 같은 이름 규칙의 파일을 app/fonts 에 넣고 src 에 한 줄 추가해요.
+ */
+const freesentation = localFont({
+  src: [
+    { path: "./fonts/Freesentation-4Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Freesentation-5Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/Freesentation-6SemiBold.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--font-freesentation",
+  display: "swap",
+  fallback: ["Apple SD Gothic Neo", "Malgun Gothic", "sans-serif"],
+});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -24,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistMono.variable} h-full antialiased`}
+      className={`${freesentation.className} ${freesentation.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

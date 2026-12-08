@@ -21,7 +21,7 @@ export default function DashboardPage() {
       rows={notices.map(noticeToRow)}
       columns={[
         { key: "name", label: "유형" },
-        { key: "status", label: "진행" },
+        { key: "period", label: "기간" },
         { key: "description", label: "제목 · 요약" },
         { key: "badge", label: "팀" },
         { key: "tag", label: "게시일" },

@@ -2,15 +2,8 @@
  * rawdata.json 공지를 대시보드 목록 행(DomainRow)으로 바꾸는 함수예요.
  * domain-template.tsx는 클라이언트 컴포넌트라, 서버에서 부르는 함수는 이 파일에 둬요.
  */
-import type { AccentColor, DomainRow } from "@/app/dashboard/domain/domain-template";
-import type { NoticeWithTeam, Priority, TimelineStep } from "@/data/schema";
-
-/** 우선순위별 색 토큰 (theme/theme.css): 긴급 urgent, 중요 important, 참고 info */
-export const priorityAccent: Record<Priority, AccentColor> = {
-  1: "urgent",
-  2: "important",
-  3: "info",
-};
+import type { DomainRow } from "@/app/dashboard/domain/domain-template";
+import type { NoticeWithTeam, TimelineStep } from "@/data/schema";
 
 /** "2026-12-09" → "12/09" */
 function shortDate(date: string): string {
@@ -34,13 +27,27 @@ export function noticeTypeOf(title: string): string {
 }
 
 /**
- * 진행 칸에 쓸 단계 목록. timeline이 있으면 그대로 쓰고,
- * 아직 없는 공지는 deadline을 마감 단계 하나로 봐요 (timeline은 /notice-update 때 채워요).
+ * 기간 열: 공지가 언제부터 언제까지인지 날짜로 보여줘요. timeline이 없으면 deadline을 마감 단계로 봐요.
+ * - 시작: 단계 날짜 중 가장 이른 날 (마감은 게시일부터 시작)
+ * - 끝: 기간의 끝날·마감일 중 가장 늦은 날
+ * - 그 끝날 이후에 출시·변경·중단·재개가 있으면 끝이 열려 있어서 "12/15 ~"처럼 시작만 보여요
+ * - 날짜 정보가 없으면 비워 둬요 (목록에 "-")
  */
-function stepsOf(n: NoticeWithTeam): TimelineStep[] | undefined {
-  if (n.timeline?.length) return n.timeline;
-  if (n.deadline) return [{ kind: "마감", date: n.deadline }];
-  return undefined;
+function periodOf(n: NoticeWithTeam): string | undefined {
+  const steps: TimelineStep[] = n.timeline?.length ? n.timeline : n.deadline ? [{ kind: "마감", date: n.deadline }] : [];
+  if (steps.length === 0) return undefined;
+  const start = steps.map((s) => (s.kind === "마감" ? n.date : s.date)).sort()[0];
+  const end = steps
+    .flatMap((s) => (s.kind === "기간" ? [s.end ?? s.date] : s.kind === "마감" ? [s.date] : []))
+    .sort()
+    .at(-1);
+  const lastOpen = steps
+    .filter((s) => s.kind !== "기간" && s.kind !== "마감")
+    .map((s) => s.date)
+    .sort()
+    .at(-1);
+  const open = !end || (lastOpen !== undefined && lastOpen >= end);
+  return open ? `${shortDate(start)} ~` : `${shortDate(start)} ~ ${shortDate(end)}`;
 }
 
 /** 공지 한 건을 템플릿 행으로 바꿔요 */
@@ -49,7 +56,7 @@ export function noticeToRow(n: NoticeWithTeam): DomainRow {
     id: n.id,
     name: noticeTypeOf(n.title),
     nameHint: `우선순위: ${n.priority_label}`,
-    accent: priorityAccent[n.priority],
+    accent: "neutral",
     description: n.title,
     subtitle: n.summary,
     descriptionHint: n.action ? `${n.summary}\n할 일: ${n.action}` : n.summary,
@@ -65,7 +72,7 @@ export function noticeToRow(n: NoticeWithTeam): DomainRow {
       body: n.body,
     },
     status: { label: "안내", tone: "neutral" },
-    steps: stepsOf(n),
+    period: periodOf(n),
     badge: { label: n.team },
     code: String(n.id),
     tag: shortDate(n.date),

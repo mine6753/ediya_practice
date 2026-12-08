@@ -22,21 +22,21 @@
  *     groupOrder={rawData.teams.map((t) => t.team)}
  *   />
  */
-import { Fragment, useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 import PreviewDrawer, { type PreviewContent } from "@/app/dashboard/domain/preview-drawer";
-import type { TimelineStep } from "@/data/schema";
-/** 강조 색 이름 (theme/theme.css의 우선순위 토큰과 짝) */
-export type AccentColor = "urgent" | "important" | "info";
+/** 강조 색 이름 (theme/theme.css의 우선순위 토큰과 짝). neutral은 색 없는 테두리 칩이에요 */
+export type AccentColor = "urgent" | "important" | "info" | "neutral";
 
 /** 강조 색별 클래스. 색 값은 theme/theme.css에서 바꿔요 */
 export const accentColors: Record<AccentColor, { chip: string; dot: string; avatar: string }> = {
   urgent: { chip: "bg-urgent/15 text-urgent-fg ring-urgent-dot/30", dot: "bg-urgent-dot", avatar: "bg-urgent" },
   important: { chip: "bg-important/15 text-important-fg ring-important-dot/30", dot: "bg-important-dot", avatar: "bg-important" },
   info: { chip: "bg-info/20 text-info-fg ring-info-dot/30", dot: "bg-info-dot", avatar: "bg-info" },
+  neutral: { chip: "text-ink-soft ring-line/20", dot: "", avatar: "bg-fill/10" },
 };
 
 /** 행에서 보일 수 있는 열 */
-export type ColumnKey = "name" | "description" | "status" | "badge" | "code" | "tag" | "time" | "avatar";
+export type ColumnKey = "name" | "description" | "status" | "period" | "badge" | "code" | "tag" | "time" | "avatar";
 
 /** 머리글에 보일 열 하나: 배열에 적은 순서가 곧 화면 순서예요 */
 export interface DomainColumn {
@@ -48,7 +48,8 @@ export interface DomainColumn {
 const columnSize: Record<ColumnKey, { track: string; rem: number }> = {
   name: { track: "8rem", rem: 8 },
   description: { track: "minmax(0,1fr)", rem: 16 },
-  status: { track: "10rem", rem: 10 },
+  status: { track: "8rem", rem: 8 },
+  period: { track: "8.5rem", rem: 8.5 },
   badge: { track: "8.5rem", rem: 8.5 },
   code: { track: "5.5rem", rem: 5.5 },
   tag: { track: "8rem", rem: 8 },
@@ -61,6 +62,7 @@ const defaultColumns: DomainColumn[] = [
   { key: "name", label: "이름" },
   { key: "description", label: "설명" },
   { key: "status", label: "상태" },
+  { key: "period", label: "기간" },
   { key: "badge", label: "배지" },
   { key: "code", label: "코드" },
   { key: "tag", label: "분류" },
@@ -97,8 +99,8 @@ export interface DomainRow {
   preview?: PreviewContent;
   /** 상태 점 + 라벨 (예: Ready, Error) */
   status: { label: string; tone: RowStatusTone; detail?: string };
-  /** 단계 목록. 있으면 status 대신 오늘 기준 가장 가까운 다음 단계를 보여요 (예: "협의 마감 D-8", "출시 D-7") */
-  steps?: TimelineStep[];
+  /** 기간 열에 보일 날짜 범위 (예: "12/01 ~ 12/31", 끝이 열려 있으면 "12/15 ~") */
+  period?: string;
   /** 배지 (highlight면 파란 배지, 아니면 테두리 배지) */
   badge?: { label: string; highlight?: boolean };
   /** 고정폭 글꼴로 보이는 코드값 (예: 커밋 해시) */
@@ -139,74 +141,6 @@ const toneClass: Record<RowStatusTone, string> = {
   warning: "bg-status-warn",
   neutral: "bg-status-idle",
 };
-
-/** 오늘 날짜 YYYY-MM-DD (브라우저 시간대) */
-function localToday(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-const noSubscribe = () => () => {};
-
-/** 페이지는 미리 만들어 두기 때문에 오늘 날짜는 브라우저에서 읽어요. 미리 그릴 때는 null이에요 */
-function useToday(): string | null {
-  return useSyncExternalStore(noSubscribe, localToday, () => null);
-}
-
-const shortDate = (date: string) => date.slice(5).replace("-", "/");
-const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
-const withLabel = (step: TimelineStep, word: string) => (step.label ? `${step.label} ${word}` : word);
-
-/** 다가오는 단계를 부를 말 (기간은 시작) */
-const upcomingWord: Record<TimelineStep["kind"], string> = {
-  마감: "마감",
-  출시: "출시",
-  변경: "적용",
-  기간: "시작",
-  중단: "중단",
-  재개: "재개",
-};
-/** 지난 단계를 부를 말 */
-const pastWord: Record<TimelineStep["kind"], string> = {
-  마감: "마감됨",
-  출시: "출시됨",
-  변경: "적용중",
-  기간: "종료",
-  중단: "중단",
-  재개: "재개",
-};
-
-/**
- * 단계 목록으로 진행 칸을 정해요 (today는 YYYY-MM-DD).
- * 1) 남은 마감이 있으면 가장 가까운 마감: "협의 마감 D-8" (3일 이내 빨강, 그 밖은 노랑)
- * 2) 지금 진행 중인 기간이 있으면: "판매 진행중 ~2/28" (초록)
- * 3) 다가오는 출시·적용·시작·중단·재개 중 가장 가까운 것: "출시 D-7" (노랑)
- * 4) 모두 지났으면 마지막 단계: "출시됨", "적용중", "종료" 등 (회색)
- */
-function stepStatus(steps: TimelineStep[], today: string | null): DomainRow["status"] {
-  // 날짜 순, 같은 날이면 마감 → 출시 → 변경 → 중단 → 재개 → 기간 순 (예: 1/8 출시가 1/8 판매 시작보다 먼저)
-  const kindOrder: TimelineStep["kind"][] = ["마감", "출시", "변경", "중단", "재개", "기간"];
-  const sorted = [...steps].sort((a, b) => a.date.localeCompare(b.date) || kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind));
-  if (!today) {
-    // 미리 그릴 때는 오늘을 모르니 첫 단계 날짜만 보여줘요
-    const first = sorted[0];
-    return { label: withLabel(first, first.kind), tone: "neutral", detail: shortDate(first.date) };
-  }
-  const deadline = sorted.find((s) => s.kind === "마감" && s.date >= today);
-  if (deadline) {
-    const d = daysBetween(today, deadline.date);
-    return { label: withLabel(deadline, "마감"), tone: d <= 3 ? "error" : "warning", detail: `D-${d}` };
-  }
-  const running = sorted.find((s) => s.kind === "기간" && s.date <= today && (s.end ?? s.date) >= today);
-  if (running) {
-    return { label: withLabel(running, "진행중"), tone: "success", detail: `~${shortDate(running.end ?? running.date)}` };
-  }
-  const next = sorted.find((s) => s.date > today);
-  if (next) {
-    return { label: withLabel(next, upcomingWord[next.kind]), tone: "warning", detail: `D-${daysBetween(today, next.date)}` };
-  }
-  const last = sorted[sorted.length - 1];
-  return { label: withLabel(last, pastWord[last.kind]), tone: "neutral", detail: shortDate(last.end ?? last.date) };
-}
 
 function FilterIcon() {
   return (
@@ -255,7 +189,6 @@ export default function DomainTemplate({
 }: DomainTemplateProps) {
   const [selected, setSelected] = useState(ALL);
   const [preview, setPreview] = useState<PreviewContent | null>(null);
-  const today = useToday();
   const closePreview = useCallback(() => setPreview(null), []);
 
   // rows의 groups 값으로 버튼 목록을 만들어요 (groupOrder 순 또는 많은 순, lastGroup은 맨 뒤)
@@ -292,7 +225,9 @@ export default function DomainTemplate({
             title={row.nameHint}
             className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${accentColors[row.accent].chip}`}
           >
-            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${accentColors[row.accent].dot}`} aria-hidden="true" />
+            {accentColors[row.accent].dot && (
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${accentColors[row.accent].dot}`} aria-hidden="true" />
+            )}
             <span className="truncate">{row.name}</span>
           </span>
         ) : (
@@ -334,7 +269,7 @@ export default function DomainTemplate({
         );
       }
       case "status": {
-        const status = row.steps?.length ? stepStatus(row.steps, today) : row.status;
+        const status = row.status;
         return (
           <span className="flex items-center gap-2">
             <span className={`h-2 w-2 shrink-0 rounded-full ${toneClass[status.tone]}`} aria-hidden="true" />
@@ -343,6 +278,8 @@ export default function DomainTemplate({
           </span>
         );
       }
+      case "period":
+        return <span className="truncate font-mono text-ink-soft">{row.period ?? "-"}</span>;
       case "badge":
         return <span>{row.badge && <Badge {...row.badge} />}</span>;
       case "code":

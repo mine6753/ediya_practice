@@ -1,6 +1,6 @@
 {
   "source": "order.ediya.com",
-  "base_date": "2026-12-08",
+  "base_date": "2026-12-09",
   "priority_rule": {
     "1_긴급": "즉시 조치나 마감이 있고, 놓치면 과태료·행정처분·비용 손해가 생기는 공지",
     "2_중요": "12월 매장 운영·매출에 직접 영향을 주는 공지",
@@ -29,6 +29,13 @@
           ],
           "action": "요일별 만료 품목 확인 후 즉시 폐기",
           "deadline": "2026-12-13",
+          "timeline": [
+            {
+              "kind": "마감",
+              "date": "2026-12-13",
+              "label": "폐기"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27170"
         },
         {
@@ -45,6 +52,13 @@
           ],
           "action": "미이수 시 온라인 교육 수강",
           "deadline": "2026-12-31",
+          "timeline": [
+            {
+              "kind": "마감",
+              "date": "2026-12-31",
+              "label": "이수"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27101"
         },
         {
@@ -60,6 +74,14 @@
             "손세정제·손소독제도 소비기한 확인"
           ],
           "action": "첨부 캘린더로 매장 재고 소비기한 점검",
+          "timeline": [
+            {
+              "kind": "기간",
+              "date": "2026-12-01",
+              "end": "2026-12-31",
+              "label": "점검"
+            }
+          ],
           "url": "https://order.ediya.com/board/tip/27118"
         },
         {
@@ -75,7 +97,14 @@
             "비용 전액 본사 부담, 미흡 시 재수거"
           ],
           "action": "제빙기 위생 상태 사전 점검",
-          "deadline": "2026-12-31",
+          "timeline": [
+            {
+              "kind": "기간",
+              "date": "2026-11-09",
+              "end": "2026-12-31",
+              "label": "수거검사"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/26992"
         },
         {
@@ -113,6 +142,18 @@
           ],
           "action": "협의 사이트에서 기한 내 의견 제출",
           "deadline": "2026-12-09",
+          "timeline": [
+            {
+              "kind": "마감",
+              "date": "2026-12-09",
+              "label": "협의"
+            },
+            {
+              "kind": "변경",
+              "date": "2027-01-01",
+              "label": "공급가"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27108"
         },
         {
@@ -126,6 +167,13 @@
             "12월 말 재개 시점 별도 안내 예정"
           ],
           "action": "재고 소진 후 진열·판매 조정",
+          "timeline": [
+            {
+              "kind": "중단",
+              "date": "2026-12-02",
+              "label": "공급"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27148"
         },
         {
@@ -138,6 +186,13 @@
           "key_points": [
             "11/12 오전 10시부터 발주 가능"
           ],
+          "timeline": [
+            {
+              "kind": "재개",
+              "date": "2026-11-12",
+              "label": "발주"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27025"
         }
       ]
@@ -148,6 +203,35 @@
       "count": 7,
       "urgent": 0,
       "notices": [
+        {
+          "id": 27113,
+          "priority": 2,
+          "priority_label": "중요",
+          "date": "2026-11-26",
+          "title": "땡겨요 픽업 프로모션 및 가맹점 지원",
+          "summary": "땡겨요 입점 매장 대상 픽업 할인과 신규 입점·정산계좌 변경 혜택.",
+          "key_points": [
+            "픽업 할인: 12/21~12/27, 3,200원 이상 주문 시 1,600원 할인 (가맹점 부담 없음)",
+            "협약 지역 신규 입점: 2개월간 총 20만원 지원포인트 (~12/31)",
+            "정산계좌를 신한은행으로 변경 시 10만원 상당 쿠폰 (~12/31, 기존 매장은 CX팀에 요청)"
+          ],
+          "action": "신규 입점/계좌 변경 희망 시 12/31까지 신청",
+          "deadline": "2026-12-31",
+          "timeline": [
+            {
+              "kind": "기간",
+              "date": "2026-12-21",
+              "end": "2026-12-27",
+              "label": "픽업 할인"
+            },
+            {
+              "kind": "마감",
+              "date": "2026-12-31",
+              "label": "신청"
+            }
+          ],
+          "url": "https://order.ediya.com/board/notice/27113"
+        },
         {
           "id": 27121,
           "priority": 2,
@@ -163,23 +247,15 @@
             "카카오 선물하기 아메리카노(L) 1,900원: 12/25",
             "멤버스 x 삼성카드 LINK 2,000원 청구할인: 12/1~12/31"
           ],
-          "url": "https://order.ediya.com/board/notice/27121"
-        },
-        {
-          "id": 27113,
-          "priority": 2,
-          "priority_label": "중요",
-          "date": "2026-11-26",
-          "title": "땡겨요 픽업 프로모션 및 가맹점 지원",
-          "summary": "땡겨요 입점 매장 대상 픽업 할인과 신규 입점·정산계좌 변경 혜택.",
-          "key_points": [
-            "픽업 할인: 12/21~12/27, 3,200원 이상 주문 시 1,600원 할인 (가맹점 부담 없음)",
-            "협약 지역 신규 입점: 2개월간 총 20만원 지원포인트 (~12/31)",
-            "정산계좌를 신한은행으로 변경 시 10만원 상당 쿠폰 (~12/31, 기존 매장은 CX팀에 요청)"
+          "timeline": [
+            {
+              "kind": "기간",
+              "date": "2026-12-01",
+              "end": "2026-12-31",
+              "label": "프로모션"
+            }
           ],
-          "action": "신규 입점/계좌 변경 희망 시 12/31까지 신청",
-          "deadline": "2026-12-31",
-          "url": "https://order.ediya.com/board/notice/27113"
+          "url": "https://order.ediya.com/board/notice/27121"
         },
         {
           "id": 27091,
@@ -195,7 +271,14 @@
             "폐점/양도 예정, 리뉴얼 공사 예정 매장은 운영 불가"
           ],
           "action": "운영 시 유형·수량·휴무일 설정",
-          "deadline": "2026-12-31",
+          "timeline": [
+            {
+              "kind": "기간",
+              "date": "2026-12-01",
+              "end": "2026-12-31",
+              "label": "판매"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27091"
         },
         {
@@ -210,6 +293,18 @@
             "12/3 티·에이드·베이글칩 등 기존 5종 삭제",
             "제휴 배달 플랫폼 가격: 음료 +300원, 베이커리 +500원"
           ],
+          "timeline": [
+            {
+              "kind": "변경",
+              "date": "2026-12-02",
+              "label": "메뉴"
+            },
+            {
+              "kind": "변경",
+              "date": "2026-12-03",
+              "label": "메뉴"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27142"
         },
         {
@@ -223,6 +318,13 @@
             "신규: 바닐라빈 딥라떼(HOT/ICED, 디카페인 포함), 대추 수정과(HOT/ICED), 병음료 4종",
             "삭제: (병)이디야 사과주스",
             "제휴 배달 플랫폼 가격: 음료 +300원, 베이커리 +500원"
+          ],
+          "timeline": [
+            {
+              "kind": "변경",
+              "date": "2026-11-26",
+              "label": "메뉴"
+            }
           ],
           "url": "https://order.ediya.com/board/notice/27097"
         },
@@ -249,6 +351,14 @@
             "2026-11-09 ~ 2027-02-08: 픽업 건당 3.0% (VAT 제외, 기존 4.0%)",
             "관리 화면에는 기존 수수료가 표시되나 실제 정산은 우대 수수료 적용"
           ],
+          "timeline": [
+            {
+              "kind": "기간",
+              "date": "2026-11-09",
+              "end": "2027-02-08",
+              "label": "수수료"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/26988"
         }
       ]
@@ -272,6 +382,13 @@
             "12/7 배송분부터 적용"
           ],
           "action": "발주 시 3팩 한도 확인",
+          "timeline": [
+            {
+              "kind": "변경",
+              "date": "2026-12-07",
+              "label": "발주 수량"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27169"
         },
         {
@@ -288,6 +405,13 @@
             "RTE 네임택은 12/11 입고"
           ],
           "action": "발주 사이트에서 신규 품목 오픈일 확인",
+          "timeline": [
+            {
+              "kind": "변경",
+              "date": "2026-12-18",
+              "label": "이너츠"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27124"
         },
         {
@@ -304,6 +428,17 @@
           ],
           "action": "필요 시 협의 사이트에서 12/16 10시까지 의견 제출",
           "deadline": "2026-12-16",
+          "timeline": [
+            {
+              "kind": "마감",
+              "date": "2026-12-16",
+              "label": "협의"
+            },
+            {
+              "kind": "출시",
+              "date": "2027-01-07"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27167"
         },
         {
@@ -317,6 +452,18 @@
             "발주 오픈: 12/7 → 12/18",
             "배송 시작: 12/9 → 12/21",
             "판매가 1,900원, 33g×7ea/pack"
+          ],
+          "timeline": [
+            {
+              "kind": "변경",
+              "date": "2026-12-18",
+              "label": "발주"
+            },
+            {
+              "kind": "변경",
+              "date": "2026-12-21",
+              "label": "배송"
+            }
           ],
           "url": "https://order.ediya.com/board/notice/27165"
         },
@@ -355,6 +502,22 @@
           ],
           "action": "출시 전 사과베이스·건조 사과칩 개별 발주",
           "deadline": "2026-12-15",
+          "timeline": [
+            {
+              "kind": "변경",
+              "date": "2026-12-09",
+              "label": "공급가"
+            },
+            {
+              "kind": "마감",
+              "date": "2026-12-15",
+              "label": "발주"
+            },
+            {
+              "kind": "출시",
+              "date": "2026-12-15"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27178"
         },
         {
@@ -370,7 +533,12 @@
             "메리베리말차(ICED ONLY): L 4,700원 / EX 5,900원"
           ],
           "action": "출시 전 레시피·원재료 확인",
-          "deadline": "2026-12-15",
+          "timeline": [
+            {
+              "kind": "출시",
+              "date": "2026-12-15"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27110"
         },
         {
@@ -388,6 +556,23 @@
           ],
           "action": "필요 시 협의 사이트에서 12/16 10시까지 의견 제출",
           "deadline": "2026-12-16",
+          "timeline": [
+            {
+              "kind": "마감",
+              "date": "2026-12-16",
+              "label": "협의"
+            },
+            {
+              "kind": "출시",
+              "date": "2027-01-07"
+            },
+            {
+              "kind": "기간",
+              "date": "2027-01-07",
+              "end": "2027-02-28",
+              "label": "판매"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27168"
         },
         {
@@ -425,6 +610,23 @@
             "12/11~: 리뉴얼 RTE 네임택"
           ],
           "action": "일정에 맞춰 홍보물 교체",
+          "timeline": [
+            {
+              "kind": "변경",
+              "date": "2026-11-30",
+              "label": "홍보물"
+            },
+            {
+              "kind": "변경",
+              "date": "2026-12-07",
+              "label": "홍보물"
+            },
+            {
+              "kind": "변경",
+              "date": "2026-12-11",
+              "label": "네임택"
+            }
+          ],
           "url": "https://order.ediya.com/board/tip/27123"
         },
         {
@@ -441,6 +643,14 @@
             "포토카드 조기 소진 시 담당 SV에 추가 요청"
           ],
           "action": "홍보물·판촉물 물류 발주 확인",
+          "timeline": [
+            {
+              "kind": "기간",
+              "date": "2026-12-03",
+              "end": "2027-01-04",
+              "label": "콜라보"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27062"
         },
         {
@@ -479,6 +689,23 @@
           ],
           "action": "필요 시 12/16까지 협의 의견 제출·아크릴 덮개 수요 주문",
           "deadline": "2026-12-16",
+          "timeline": [
+            {
+              "kind": "마감",
+              "date": "2026-12-16",
+              "label": "협의"
+            },
+            {
+              "kind": "출시",
+              "date": "2027-01-08"
+            },
+            {
+              "kind": "기간",
+              "date": "2027-01-08",
+              "end": "2027-02-05",
+              "label": "판매"
+            }
+          ],
           "url": "https://order.ediya.com/board/notice/27188"
         }
       ]

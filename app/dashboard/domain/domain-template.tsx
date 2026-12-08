@@ -22,19 +22,14 @@
  */
 import { useCallback, useMemo, useState } from "react";
 import PreviewDrawer, { type PreviewContent } from "@/app/dashboard/domain/preview-drawer";
-/** 강조 색 이름 */
-export type AccentColor = "red" | "amber" | "slate" | "emerald" | "blue" | "pink" | "violet" | "cyan";
+/** 강조 색 이름 (theme/theme.css의 우선순위 토큰과 짝) */
+export type AccentColor = "urgent" | "important" | "info";
 
-/** 강조 색별 클래스 (다크 배경에서 읽히도록 밝은 글자 + 옅은 배경) */
+/** 강조 색별 클래스. 색 값은 theme/theme.css에서 바꿔요 */
 export const accentColors: Record<AccentColor, { chip: string; dot: string; avatar: string }> = {
-  red: { chip: "bg-red-500/15 text-red-300 ring-red-400/30", dot: "bg-red-400", avatar: "bg-red-500" },
-  amber: { chip: "bg-amber-500/15 text-amber-200 ring-amber-400/30", dot: "bg-amber-400", avatar: "bg-amber-500" },
-  slate: { chip: "bg-slate-500/20 text-slate-300 ring-slate-400/30", dot: "bg-slate-400", avatar: "bg-slate-500" },
-  emerald: { chip: "bg-emerald-500/15 text-emerald-300 ring-emerald-400/30", dot: "bg-emerald-400", avatar: "bg-emerald-500" },
-  blue: { chip: "bg-blue-500/15 text-blue-300 ring-blue-400/30", dot: "bg-blue-400", avatar: "bg-blue-500" },
-  pink: { chip: "bg-pink-500/15 text-pink-300 ring-pink-400/30", dot: "bg-pink-400", avatar: "bg-pink-500" },
-  violet: { chip: "bg-violet-500/15 text-violet-300 ring-violet-400/30", dot: "bg-violet-400", avatar: "bg-violet-500" },
-  cyan: { chip: "bg-cyan-500/15 text-cyan-300 ring-cyan-400/30", dot: "bg-cyan-400", avatar: "bg-cyan-500" },
+  urgent: { chip: "bg-urgent/15 text-urgent-fg ring-urgent-dot/30", dot: "bg-urgent-dot", avatar: "bg-urgent" },
+  important: { chip: "bg-important/15 text-important-fg ring-important-dot/30", dot: "bg-important-dot", avatar: "bg-important" },
+  info: { chip: "bg-info/20 text-info-fg ring-info-dot/30", dot: "bg-info-dot", avatar: "bg-info" },
 };
 
 /** 상태 점 색 */
@@ -95,10 +90,10 @@ export interface DomainTemplateProps {
 const ALL = "전체";
 
 const toneClass: Record<RowStatusTone, string> = {
-  success: "bg-emerald-400",
-  error: "bg-red-500",
-  warning: "bg-amber-400",
-  neutral: "bg-neutral-500",
+  success: "bg-status-ok",
+  error: "bg-status-error",
+  warning: "bg-status-warn",
+  neutral: "bg-status-idle",
 };
 
 function FilterIcon() {
@@ -134,12 +129,12 @@ function Badge({ label, highlight }: { label: string; highlight?: boolean }) {
     <span
       className={
         highlight
-          ? "inline-flex items-center gap-1.5 rounded-full bg-blue-600/25 px-2.5 py-0.5 text-xs font-medium text-blue-400"
-          : "inline-flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-0.5 text-xs font-medium text-neutral-200"
+          ? "inline-flex items-center gap-1.5 rounded-full bg-accent/25 px-2.5 py-0.5 text-xs font-medium text-accent-fg"
+          : "inline-flex items-center gap-1.5 rounded-full border border-line/15 px-2.5 py-0.5 text-xs font-medium text-ink"
       }
     >
       <span
-        className={`h-2 w-2 rounded-full ${highlight ? "bg-blue-500" : "border border-neutral-400"}`}
+        className={`h-2 w-2 rounded-full ${highlight ? "bg-accent" : "border border-ink-muted"}`}
         aria-hidden="true"
       />
       {label}
@@ -181,7 +176,7 @@ export default function DomainTemplate({
   const visibleRows = selected === ALL ? rows : rows.filter((row) => row.groups?.includes(selected));
 
   return (
-    <section className="rounded-xl bg-black p-5 text-white">
+    <section className="rounded-xl bg-surface p-5 text-ink-strong">
       <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
 
       {groups.length > 0 && (
@@ -196,12 +191,12 @@ export default function DomainTemplate({
                 onClick={() => setSelected(name)}
                 className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-white text-black"
-                    : "border border-white/15 text-neutral-300 hover:border-white/30 hover:text-white"
+                    ? "bg-ink-strong text-surface"
+                    : "border border-line/15 text-ink-soft hover:border-line/30 hover:text-ink-strong"
                 }`}
               >
                 {name}
-                <span className="text-neutral-500">{count}</span>
+                <span className="text-ink-faint">{count}</span>
               </button>
             );
           })}
@@ -209,26 +204,26 @@ export default function DomainTemplate({
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-sm font-medium">
+        <span className="inline-flex items-center gap-2 rounded-full border border-line/20 px-3 py-1.5 text-sm font-medium">
           <FilterIcon />
           Add Filter
         </span>
         {filters.map((f) => (
           <span
             key={`${f.label}-${f.value}`}
-            className="rounded-full border border-dashed border-white/20 px-3 py-1.5 text-sm text-neutral-400"
+            className="rounded-full border border-dashed border-line/20 px-3 py-1.5 text-sm text-ink-muted"
           >
             {f.label} {f.value}
           </span>
         ))}
       </div>
 
-      <ul className="mt-4 divide-y divide-white/10 overflow-x-auto rounded-lg border border-white/10">
-        {visibleRows.length === 0 && <li className="px-4 py-8 text-center text-sm text-neutral-400">{emptyMessage}</li>}
+      <ul className="mt-4 divide-y divide-line/10 overflow-x-auto rounded-lg border border-line/10">
+        {visibleRows.length === 0 && <li className="px-4 py-8 text-center text-sm text-ink-muted">{emptyMessage}</li>}
         {visibleRows.map((row) => (
           <li
             key={row.id}
-            className="grid min-w-[56rem] grid-cols-[8rem_minmax(0,1fr)_8rem_8.5rem_5.5rem_8rem_auto_1.5rem] items-center gap-4 px-4 py-3 text-sm hover:bg-white/[0.03]"
+            className="grid min-w-[56rem] grid-cols-[8rem_minmax(0,1fr)_8rem_8.5rem_5.5rem_8rem_auto_1.5rem] items-center gap-4 px-4 py-3 text-sm hover:bg-fill/[0.03]"
           >
             {row.accent ? (
               <span
@@ -245,7 +240,7 @@ export default function DomainTemplate({
                 type="button"
                 onClick={() => setPreview(row.preview ?? null)}
                 title={row.descriptionHint}
-                className="truncate text-left text-neutral-200 hover:text-white hover:underline"
+                className="truncate text-left text-ink hover:text-ink-strong hover:underline"
               >
                 {row.description}
               </button>
@@ -255,22 +250,22 @@ export default function DomainTemplate({
                 target="_blank"
                 rel="noopener noreferrer"
                 title={row.descriptionHint}
-                className="truncate text-neutral-200 hover:text-white hover:underline"
+                className="truncate text-ink hover:text-ink-strong hover:underline"
               >
                 {row.description}
               </a>
             ) : (
-              <span className="truncate text-neutral-200" title={row.descriptionHint}>
+              <span className="truncate text-ink" title={row.descriptionHint}>
                 {row.description}
               </span>
             )}
             <span className="flex items-center gap-2">
               <span className={`h-2 w-2 shrink-0 rounded-full ${toneClass[row.status.tone]}`} aria-hidden="true" />
               <span className="font-medium">{row.status.label}</span>
-              {row.status.detail && <span className="text-neutral-400">{row.status.detail}</span>}
+              {row.status.detail && <span className="text-ink-muted">{row.status.detail}</span>}
             </span>
             <span>{row.badge && <Badge {...row.badge} />}</span>
-            <span className="flex items-center gap-1.5 font-mono text-neutral-300">
+            <span className="flex items-center gap-1.5 font-mono text-ink-soft">
               {row.code && (
                 <>
                   <CodeIcon />
@@ -278,7 +273,7 @@ export default function DomainTemplate({
                 </>
               )}
             </span>
-            <span className="flex min-w-0 items-center gap-1.5 font-mono text-neutral-300">
+            <span className="flex min-w-0 items-center gap-1.5 font-mono text-ink-soft">
               {row.tag && (
                 <>
                   <TagIcon />
@@ -286,10 +281,10 @@ export default function DomainTemplate({
                 </>
               )}
             </span>
-            <span className="text-right text-neutral-400">{row.time}</span>
+            <span className="text-right text-ink-muted">{row.time}</span>
             <span
               className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold ${
-                row.accent ? accentColors[row.accent].avatar : "bg-gradient-to-br from-orange-400 to-pink-500"
+                row.accent ? accentColors[row.accent].avatar : "bg-gradient-to-br from-avatar-from to-avatar-to"
               }`}
               aria-hidden="true"
             >

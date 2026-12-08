@@ -1,13 +1,14 @@
 /*
- * theme/theme.css — 앱 색상 토큰 (임시 버전)
+ * theme/theme.css — 앱 색상 토큰
  *
  * 색을 고를 때 이 파일의 토큰과 주석의 용도를 먼저 참고해요 (AGENTS.md 4. 개발 방식).
- * @theme 안의 --color-* 는 Tailwind 유틸리티로 바로 쓸 수 있어요.
- *   예: --color-surface → bg-surface, text-surface, border-surface
- * 지금 화면에 쓰인 색을 그대로 옮긴 값이라, 이 파일을 추가해도 화면은 바뀌지 않아요.
+ * @theme 안의 --color-<이름> 은 Tailwind 유틸리티로 바로 쓸 수 있어요.
+ *   예: --color-surface → bg-surface / text-surface / border-surface
+ * 투명도는 Tailwind 방식 그대로 붙여요. 예: border-line/10, bg-fill/5, bg-urgent/15
+ * 새 주요 색이 필요하면 여기 먼저 추가하고(사용자 확인 후), 컴포넌트에서는 토큰만 써요.
  */
 
-/* 페이지 기본 배경/글자 (라이트·다크 자동 전환) */
+/* ── 페이지 기본 (라이트·다크 자동 전환) ───────────────── */
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -31,32 +32,69 @@
 }
 
 @theme {
-  /* 사이드바·대시보드 카드처럼 어두운 패널의 배경 (Vercel 스타일) */
+  /* ── 어두운 패널 (Vercel 스타일 사이드바·대시보드) ─────── */
+
+  /* 사이드바, 대시보드 카드 배경. 뒤 배경 어둡게 덮기(bg-surface/50)에도 사용 */
   --color-surface: #000000;
-  /* 슬라이드 패널(공지 미리보기) 배경 */
+  /* 패널 위에 떠 있는 면: 슬라이드 패널(공지 미리보기) 배경 */
   --color-surface-raised: #0a0a0a;
-  /* 어두운 패널 위 구분선·테두리 (white/10 정도) */
-  --color-line: rgb(255 255 255 / 0.1);
-  /* 어두운 패널 위 본문 글자 */
+
+  /* 구분선·테두리 기준색. 투명도로 강도 조절: /10 구분선, /15 기본 테두리, /20 점선 칩, /30 hover, /40 focus */
+  --color-line: #ffffff;
+  /* 호버·활성 배경 기준색. 투명도로 강도 조절: /[0.03] 행 hover, /5 hover·정보 상자, /10 활성 메뉴·배지 */
+  --color-fill: #ffffff;
+
+  /* ── 어두운 패널 위 글자 (진한 순) ──────────────────────── */
+
+  /* 제목, 활성 메뉴, hover 글자, 선택된 버튼 배경 */
+  --color-ink-strong: #ffffff;
+  /* 본문 글자 (목록 제목, 요약) */
   --color-ink: #e5e5e5;
-  /* 어두운 패널 위 보조 글자 (메타 정보, 섹션 제목) */
+  /* 보조 본문 (코드값, 핵심 내용, 배지 글자) */
+  --color-ink-soft: #d4d4d4;
+  /* 메타 정보 (날짜, 개수, 아이콘) */
   --color-ink-muted: #a3a3a3;
-  /* 비활성·준비 중 메뉴 글자 */
+  /* 비활성·준비 중 메뉴, 섹션 제목, placeholder */
   --color-ink-faint: #737373;
-  /* 사이드바 활성 메뉴 배경 (옅은 회색) */
-  --color-nav-active: rgb(255 255 255 / 0.1);
 
-  /* 우선순위 긴급 (배지 글자/점) */
-  --color-priority-urgent: #f87171;
-  /* 우선순위 중요 (배지 글자/점) */
-  --color-priority-important: #fbbf24;
-  /* 우선순위 참고 (배지 글자/점) */
-  --color-priority-info: #94a3b8;
+  /* ── 브랜드·강조 ─────────────────────────────────────────── */
 
-  /* 상태 점: 정상/완료 */
+  /* 강조 배지 배경·점 (예: 본사 공지사항 배지). 배경은 /25로 옅게 */
+  --color-accent: #3b82f6;
+  /* 강조 배지 글자 */
+  --color-accent-fg: #60a5fa;
+  /* 워크스페이스 로고 그라디언트 시작·끝 */
+  --color-brand-from: #38bdf8;
+  --color-brand-to: #2563eb;
+  /* 사용자·기본 아바타 그라디언트 시작·끝 */
+  --color-avatar-from: #fb923c;
+  --color-avatar-to: #ec4899;
+
+  /* ── 우선순위 (공지 긴급/중요/참고) ────────────────────────
+   * <이름>     : 배지 배경(/15, 참고는 /20)과 아바타 배경
+   * <이름>-fg  : 배지 글자
+   * <이름>-dot : 배지 점, 배지 테두리(/30)
+   */
+  --color-urgent: #ef4444;
+  --color-urgent-fg: #fca5a5;
+  --color-urgent-dot: #f87171;
+
+  --color-important: #f59e0b;
+  --color-important-fg: #fde68a;
+  --color-important-dot: #fbbf24;
+
+  --color-info: #64748b;
+  --color-info-fg: #cbd5e1;
+  --color-info-dot: #94a3b8;
+
+  /* ── 상태 점 (목록 상태 열) ──────────────────────────────── */
+
+  /* 정상·완료 */
   --color-status-ok: #34d399;
-  /* 상태 점: 주의/조치 필요 */
+  /* 주의·조치 필요 */
   --color-status-warn: #fbbf24;
-  /* 상태 점: 오류/긴급 마감 */
+  /* 오류·긴급 마감 */
   --color-status-error: #ef4444;
+  /* 일반 안내 */
+  --color-status-idle: #737373;
 }

@@ -5,11 +5,11 @@
 import type { AccentColor, DomainRow, RowStatusTone } from "@/app/dashboard/domain/domain-template";
 import type { NoticeWithTeam, Priority } from "@/data/schema";
 
-/** 우선순위별 색: 긴급 빨강, 중요 주황, 참고 회색 */
+/** 우선순위별 색 토큰 (theme/theme.css): 긴급 urgent, 중요 important, 참고 info */
 export const priorityAccent: Record<Priority, AccentColor> = {
-  1: "red",
-  2: "amber",
-  3: "slate",
+  1: "urgent",
+  2: "important",
+  3: "info",
 };
 
 /** "2026-12-09" → "12/09" */

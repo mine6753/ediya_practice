@@ -54,7 +54,7 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
   return (
     <>
       <div
-        className={`fixed inset-0 z-40 bg-black/50 transition-opacity duration-300 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-40 bg-surface/50 transition-opacity duration-300 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
         onClick={onClose}
         aria-hidden="true"
       />
@@ -63,20 +63,20 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
         aria-modal="true"
         aria-label={content?.title ?? "미리보기"}
         aria-hidden={!open}
-        className={`fixed top-0 z-50 flex h-screen w-[min(48rem,calc(100vw-16rem))] flex-col border-white/10 bg-neutral-950 text-neutral-200 shadow-2xl transition-[transform,visibility] duration-300 ease-out ${position}`}
+        className={`fixed top-0 z-50 flex h-screen w-[min(48rem,calc(100vw-16rem))] flex-col border-line/10 bg-surface-raised text-ink shadow-2xl transition-[transform,visibility] duration-300 ease-out ${position}`}
       >
         {content && (
           <>
-            <header className="flex items-start gap-3 border-b border-white/10 px-5 py-4">
+            <header className="flex items-start gap-3 border-b border-line/10 px-5 py-4">
               <div className="min-w-0 flex-1">
-                {content.eyebrow && <p className="text-xs text-neutral-400">{content.eyebrow}</p>}
-                <h3 className="mt-0.5 text-lg font-semibold text-white">{content.title}</h3>
+                {content.eyebrow && <p className="text-xs text-ink-muted">{content.eyebrow}</p>}
+                <h3 className="mt-0.5 text-lg font-semibold text-ink-strong">{content.title}</h3>
               </div>
               <a
                 href={content.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-sm hover:border-white/30 hover:text-white"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line/15 px-3 py-1.5 text-sm hover:border-line/30 hover:text-ink-strong"
               >
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 새 탭에서 열기
@@ -84,7 +84,7 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
               <button
                 type="button"
                 onClick={onClose}
-                className="shrink-0 rounded-lg p-1.5 text-neutral-400 hover:bg-white/10 hover:text-white"
+                className="shrink-0 rounded-lg p-1.5 text-ink-muted hover:bg-fill/10 hover:text-ink-strong"
                 aria-label="닫기"
               >
                 <X className="h-5 w-5" />
@@ -94,25 +94,25 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
             <div className="min-h-0 flex-1 overflow-y-auto">
             {(content.summary || content.keyPoints?.length || content.action || content.deadline) && (
               <section className="space-y-3 px-5 py-4 text-sm">
-                {content.summary && <p className="text-neutral-200">{content.summary}</p>}
+                {content.summary && <p className="text-ink">{content.summary}</p>}
                 {content.keyPoints && content.keyPoints.length > 0 && (
-                  <ul className="list-disc space-y-1 pl-5 text-neutral-300">
+                  <ul className="list-disc space-y-1 pl-5 text-ink-soft">
                     {content.keyPoints.map((point) => (
                       <li key={point}>{point}</li>
                     ))}
                   </ul>
                 )}
                 {(content.action || content.deadline) && (
-                  <div className="flex flex-wrap gap-x-6 gap-y-1 rounded-lg bg-white/5 px-3 py-2">
+                  <div className="flex flex-wrap gap-x-6 gap-y-1 rounded-lg bg-fill/5 px-3 py-2">
                     {content.action && (
                       <p>
-                        <span className="text-neutral-400">할 일 </span>
+                        <span className="text-ink-muted">할 일 </span>
                         {content.action}
                       </p>
                     )}
                     {content.deadline && (
                       <p>
-                        <span className="text-neutral-400">마감 </span>
+                        <span className="text-ink-muted">마감 </span>
                         {content.deadline}
                       </p>
                     )}
@@ -122,7 +122,7 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
             )}
 
             {content.body && (
-              <article className="whitespace-pre-wrap break-words border-t border-white/10 px-5 py-4 text-sm leading-7 text-neutral-200">
+              <article className="whitespace-pre-wrap break-words border-t border-line/10 px-5 py-4 text-sm leading-7 text-ink">
                 {content.body}
               </article>
             )}

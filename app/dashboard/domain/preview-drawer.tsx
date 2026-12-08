@@ -57,7 +57,7 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
 
   const position =
     side === "left"
-      ? `left-64 border-r in-data-[sidebar=collapsed]:left-0 ${open ? "visible translate-x-0" : "invisible -translate-x-full"}`
+      ? `left-sidebar border-r in-data-[sidebar=collapsed]:left-0 ${open ? "visible translate-x-0" : "invisible -translate-x-full"}`
       : `right-0 border-l ${open ? "visible translate-x-0" : "invisible translate-x-full"}`;
 
   return (
@@ -72,7 +72,7 @@ export default function PreviewDrawer({ content, onClose, side = "left" }: Previ
         aria-modal="true"
         aria-label={view?.title ?? "미리보기"}
         aria-hidden={!open}
-        className={`fixed top-0 z-50 flex h-screen w-[min(48rem,calc(100vw-16rem))] flex-col in-data-[sidebar=collapsed]:w-[min(48rem,100vw)] border-line/10 bg-surface-raised text-ink shadow-2xl transition-[translate,visibility] duration-300 ease-out ${position}`}
+        className={`fixed top-0 z-50 flex h-screen w-[min(48rem,calc(100vw-var(--spacing-sidebar)))] flex-col in-data-[sidebar=collapsed]:w-[min(48rem,100vw)] border-line/10 bg-surface-raised text-ink shadow-2xl transition-[translate,visibility] duration-300 ease-out ${position}`}
       >
         {view && (
           <>

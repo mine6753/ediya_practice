@@ -31,6 +31,12 @@
   --text-badge--line-height: 1.25rem;
 }
 
+/* 레이아웃 크기 토큰: --spacing-<이름> 은 w-<이름>, left-<이름>, -ml-<이름> 처럼 크기·위치 유틸리티로 써요 */
+@theme {
+  /* 사이드바 너비 (사이드바, 공지 미리보기 패널의 왼쪽 시작점) */
+  --spacing-sidebar: 310px;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

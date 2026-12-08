@@ -118,7 +118,7 @@ export default function Sidebar({ title = "매장 대시보드", planLabel = "Pr
   return (
     <aside
       id="global-sidebar"
-      className="sticky top-0 z-[60] flex h-screen w-64 shrink-0 flex-col border-r border-line/10 bg-surface text-ink transition-[margin,visibility] duration-200 ease-out in-data-[sidebar=collapsed]:invisible in-data-[sidebar=collapsed]:-ml-64"
+      className="sticky top-0 z-[60] flex h-screen w-sidebar shrink-0 flex-col border-r border-line/10 bg-surface text-ink transition-[margin,visibility] duration-200 ease-out in-data-[sidebar=collapsed]:invisible in-data-[sidebar=collapsed]:-ml-sidebar"
     >
       {/* 워크스페이스 */}
       <div className="flex items-center gap-1.5 px-4 pt-4 pb-3">

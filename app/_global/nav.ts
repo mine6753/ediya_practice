@@ -1,9 +1,8 @@
 /**
- * 사이드바 메뉴 목록 (app/_global/sidebar.tsx 와 빈 페이지 app/[section]/[page]/page.tsx 가 같이 써요)
+ * 사이드바 메뉴 목록 (app/_global/sidebar.tsx 가 써요)
  *
- * 메뉴를 추가·변경할 때는 이 배열만 고치면 돼요. 아이콘은 lucide-react를 써요 (https://lucide.dev/icons).
- * href가 "/<섹션>/<메뉴>" 모양이고 따로 만든 페이지가 없으면, 같은 이름의 빈 페이지가 자동으로 열려요.
- * 실제 페이지를 만들려면 app/<섹션>/<메뉴>/page.tsx 를 만들면 돼요 (그 주소는 빈 페이지 대신 그 파일이 열려요).
+ * 메뉴를 추가·변경할 때는 이 배열을 고치고, 주소에 맞는 페이지 app/(home)/<섹션>/<메뉴>/page.tsx 를 만들어요.
+ * 데이터가 아직 없으면 그 page.tsx 에서 app/_global/empty-page.tsx 에 제목만 넘겨요. 아이콘은 lucide-react (https://lucide.dev/icons).
  */
 import {
   Bike,

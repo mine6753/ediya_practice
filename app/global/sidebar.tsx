@@ -5,73 +5,15 @@
  *
  * 상단 워크스페이스 + 배지, 검색창(F 키로 포커스), 섹션별 메뉴 목록, 하단 사용자 영역으로 되어 있어요.
  * root layout(app/layout.tsx)에 배치돼 모든 페이지에서 보여요.
- * 메뉴는 아래 navSections 배열만 고치면 돼요. 아이콘은 lucide-react를 써요 (https://lucide.dev/icons).
- * 모든 메뉴는 href로 페이지에 연결돼요. 데이터가 없는 메뉴는 빈 페이지(app/<섹션>/<메뉴>/page.tsx)가 열려요.
+ * 메뉴 목록은 app/global/nav.ts 의 navSections 배열만 고치면 돼요.
  * href가 없는 항목은 "준비 중"으로 흐리게 보여요.
  * 헤더의 사이드바 아이콘이 <html data-sidebar="collapsed">를 붙이면 왼쪽으로 밀려 숨어요 (in-data-[sidebar=collapsed] 클래스).
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import {
-  Bike,
-  ChevronsUpDown,
-  ClipboardList,
-  Ellipsis,
-  House,
-  Megaphone,
-  MessageSquareText,
-  Search,
-  Settings,
-  Square,
-  type LucideIcon,
-} from "lucide-react";
-
-interface NavItem {
-  label: string;
-  href?: string;
-  icon: LucideIcon;
-}
-
-interface NavSection {
-  /** 섹션 제목 (없으면 제목 없이 메뉴만 보여요) */
-  title?: string;
-  items: NavItem[];
-}
-
-const navSections: NavSection[] = [
-  {
-    items: [{ label: "대시보드", href: "/", icon: House }],
-  },
-  {
-    title: "본사 공지사항",
-    items: [
-      { label: "대시보드", href: "/dashboard", icon: Megaphone },
-      { label: "메뉴 항목", href: "/notice/menu-1", icon: Square },
-      { label: "메뉴 항목", href: "/notice/menu-2", icon: Square },
-    ],
-  },
-  {
-    title: "배달 플랫폼",
-    items: [
-      { label: "대시보드", href: "/delivery/dashboard", icon: Bike },
-      { label: "리뷰관리", href: "/delivery/reviews", icon: MessageSquareText },
-      { label: "메뉴 항목", href: "/delivery/menu-1", icon: Square },
-    ],
-  },
-  {
-    title: "발주",
-    items: [
-      { label: "대시보드", href: "/order/dashboard", icon: ClipboardList },
-      { label: "메뉴 항목", href: "/order/menu-1", icon: Square },
-      { label: "메뉴 항목", href: "/order/menu-2", icon: Square },
-    ],
-  },
-  {
-    title: "기타",
-    items: [{ label: "설정", href: "/etc/settings", icon: Settings }],
-  },
-];
+import { ChevronsUpDown, Ellipsis, Search } from "lucide-react";
+import { navSections } from "@/app/global/nav";
 
 export interface SidebarProps {
   title?: string;

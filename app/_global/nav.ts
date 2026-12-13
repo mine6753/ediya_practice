@@ -1,5 +1,5 @@
 /**
- * 사이드바 메뉴 목록 (app/global/sidebar.tsx 와 빈 페이지 app/[section]/[page]/page.tsx 가 같이 써요)
+ * 사이드바 메뉴 목록 (app/_global/sidebar.tsx 와 빈 페이지 app/[section]/[page]/page.tsx 가 같이 써요)
  *
  * 메뉴를 추가·변경할 때는 이 배열만 고치면 돼요. 아이콘은 lucide-react를 써요 (https://lucide.dev/icons).
  * href가 "/<섹션>/<메뉴>" 모양이고 따로 만든 페이지가 없으면, 같은 이름의 빈 페이지가 자동으로 열려요.

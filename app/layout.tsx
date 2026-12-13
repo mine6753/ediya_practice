@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import Sidebar from "@/app/global/sidebar";
-import Header from "@/app/global/header";
+import Sidebar from "@/app/_global/sidebar";
+import Header from "@/app/_global/header";
 
 /**
  * 기본 글꼴: 프리젠테이션 (Freesentation, 제작 이주임, SIL 오픈폰트라이선스(OFL)). 원본은 눈누(noonnu.cc/font_page/1369).
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 
 /**
  * 첫 화면을 그리기 전에 저장해 둔 사이드바 상태(localStorage "sidebar")를 <html data-sidebar>에 적용해요.
- * 그래서 접어 둔 채 새로고침해도 사이드바가 잠깐 펼쳐졌다 접히지 않아요. 토글은 app/global/header.tsx에 있어요.
+ * 그래서 접어 둔 채 새로고침해도 사이드바가 잠깐 펼쳐졌다 접히지 않아요. 토글은 app/_global/header.tsx에 있어요.
  */
 const sidebarStateScript = `try{if(localStorage.getItem("sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`;
 

@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import DomainTemplate from "@/app/dashboard/domain/domain-template";
-import { navSections } from "@/app/global/nav";
+import { navSections } from "@/app/_global/nav";
 
 /**
- * 빈 페이지: 사이드바(app/global/nav.ts)에 "/<섹션>/<메뉴>" 주소가 있고 실제 페이지가 아직 없는 메뉴가 열려요.
+ * 빈 페이지: 사이드바(app/_global/nav.ts)에 "/<섹션>/<메뉴>" 주소가 있고 실제 페이지가 아직 없는 메뉴가 열려요.
  * 데이터가 생기면 app/<섹션>/<메뉴>/page.tsx 를 따로 만들어요 (예시: app/dashboard/page.tsx). 그 주소는 이 파일 대신 그 페이지가 열려요.
  */
 

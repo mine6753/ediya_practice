@@ -1,5 +1,5 @@
-import DomainTemplate from "@/app/dashboard/domain/domain-template";
-import { noticeToRow } from "@/app/dashboard/domain/notice-rows";
+import DomainTemplate from "@/components/domain/domain-template";
+import { noticeToRow } from "@/components/domain/notice-rows";
 import { getAllNotices, rawData } from "@/data/schema";
 
 export default function DashboardPage() {

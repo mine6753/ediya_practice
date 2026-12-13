@@ -1,8 +1,8 @@
 /**
- * 사이드바 메뉴 목록 (app/_global/sidebar.tsx 가 써요)
+ * 사이드바 메뉴 목록 (components/global/sidebar.tsx 가 써요)
  *
  * 메뉴를 추가·변경할 때는 이 배열을 고치고, 주소에 맞는 페이지 app/(home)/<섹션>/<메뉴>/page.tsx 를 만들어요.
- * 데이터가 아직 없으면 그 page.tsx 에서 app/_global/empty-page.tsx 에 제목만 넘겨요. 아이콘은 lucide-react (https://lucide.dev/icons).
+ * 데이터가 아직 없으면 그 page.tsx 에서 components/global/empty-page.tsx 에 제목만 넘겨요. 아이콘은 lucide-react (https://lucide.dev/icons).
  */
 import {
   Bike,

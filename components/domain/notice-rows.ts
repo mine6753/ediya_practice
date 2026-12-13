@@ -2,7 +2,7 @@
  * rawdata.json 공지를 대시보드 목록 행(DomainRow)으로 바꾸는 함수예요.
  * domain-template.tsx는 클라이언트 컴포넌트라, 서버에서 부르는 함수는 이 파일에 둬요.
  */
-import type { DomainRow } from "@/app/dashboard/domain/domain-template";
+import type { DomainRow } from "@/components/domain/domain-template";
 import type { NoticeWithTeam, TimelineStep } from "@/data/schema";
 
 /** "2026-12-09" → "12/09" */

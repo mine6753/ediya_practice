@@ -11,8 +11,8 @@
  * 버튼 목록은 rows에서 자동으로 만들어져요.
  *
  * 사용 예 (rawdata.json 기준):
- *   import DomainTemplate from "@/app/dashboard/domain/domain-template";
- *   import { noticeToRow } from "@/app/dashboard/domain/notice-rows";
+ *   import DomainTemplate from "@/components/domain/domain-template";
+ *   import { noticeToRow } from "@/components/domain/notice-rows";
  *   import { getAllNotices, rawData } from "@/data/schema";
  *
  *   <DomainTemplate
@@ -23,7 +23,7 @@
  *   />
  */
 import { Fragment, useCallback, useMemo, useState } from "react";
-import PreviewDrawer, { type PreviewContent } from "@/app/dashboard/domain/preview-drawer";
+import PreviewDrawer, { type PreviewContent } from "@/components/domain/preview-drawer";
 /** 강조 색 이름 (theme/theme.css의 우선순위 토큰과 짝). neutral은 색 없는 테두리 칩이에요 */
 export type AccentColor = "urgent" | "important" | "info" | "neutral";
 

@@ -1,4 +1,4 @@
-import DomainTemplate from "@/app/dashboard/domain/domain-template";
+import DomainTemplate from "@/components/domain/domain-template";
 
 /**
  * 아직 데이터가 없는 메뉴의 공통 빈 화면. app/(home)/<섹션>/<메뉴>/page.tsx 가 제목만 넘겨서 써요.

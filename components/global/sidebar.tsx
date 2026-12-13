@@ -5,7 +5,7 @@
  *
  * 상단 워크스페이스 + 배지, 검색창(F 키로 포커스), 섹션별 메뉴 목록, 하단 사용자 영역으로 되어 있어요.
  * root layout(app/layout.tsx)에 배치돼 모든 페이지에서 보여요.
- * 메뉴 목록은 app/_global/nav.ts 의 navSections 배열만 고치면 돼요.
+ * 메뉴 목록은 components/global/nav.ts 의 navSections 배열만 고치면 돼요.
  * href가 없는 항목은 "준비 중"으로 흐리게 보여요.
  * 헤더의 사이드바 아이콘이 <html data-sidebar="collapsed">를 붙이면 왼쪽으로 밀려 숨어요 (in-data-[sidebar=collapsed] 클래스).
  */
@@ -13,7 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronsUpDown, Ellipsis, Search } from "lucide-react";
-import { navSections } from "@/app/_global/nav";
+import { navSections } from "@/components/global/nav";
 
 export interface SidebarProps {
   title?: string;

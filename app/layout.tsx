@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 /**
  * 첫 화면을 그리기 전에 저장해 둔 사이드바 상태(localStorage "sidebar")를 <html data-sidebar>에 적용해요.
- * 그래서 접어 둔 채 새로고침해도 사이드바가 잠깐 펼쳐졌다 접히지 않아요. 토글은 app/_global/header.tsx에 있고, 사이드바·헤더는 app/(home)/layout.tsx 가 그려요.
+ * 그래서 접어 둔 채 새로고침해도 사이드바가 잠깐 펼쳐졌다 접히지 않아요. 토글은 components/global/header.tsx에 있고, 사이드바·헤더는 app/(home)/layout.tsx 가 그려요.
  */
 const sidebarStateScript = `try{if(localStorage.getItem("sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`;
 

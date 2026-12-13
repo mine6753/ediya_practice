@@ -4,7 +4,7 @@ import { navSections } from "@/app/_global/nav";
 
 /**
  * 빈 페이지: 사이드바(app/_global/nav.ts)에 "/<섹션>/<메뉴>" 주소가 있고 실제 페이지가 아직 없는 메뉴가 열려요.
- * 데이터가 생기면 app/<섹션>/<메뉴>/page.tsx 를 따로 만들어요 (예시: app/dashboard/page.tsx). 그 주소는 이 파일 대신 그 페이지가 열려요.
+ * 데이터가 생기면 app/<섹션>/<메뉴>/page.tsx 를 따로 만들어요 (예시: app/(home)/page.tsx). 그 주소는 이 파일 대신 그 페이지가 열려요.
  */
 
 /** nav.ts 의 "/<섹션>/<메뉴>" 주소마다 제목을 만들어요. 같은 섹션에 이름이 겹치면 번호를 붙여요 (메뉴 항목 1, 2) */
@@ -30,7 +30,7 @@ export default async function EmptyMenuPage({ params }: PageProps<"/[section]/[p
   const entry = emptyPages().find((p) => p.section === section && p.page === page);
   if (!entry) notFound();
 
-  // 바깥 여백은 본사 공지(app/dashboard/layout.tsx)와 같게 맞춰요
+  // 바깥 여백은 본사 공지(app/(home)/layout.tsx)와 같게 맞춰요
   return (
     <main className="flex-1 p-8">
       <DomainTemplate

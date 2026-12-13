@@ -35,7 +35,7 @@ export const navSections: NavSection[] = [
   {
     title: "본사 공지사항",
     items: [
-      { label: "대시보드", href: "/dashboard", icon: Megaphone },
+      { label: "대시보드", href: "/", icon: Megaphone },
       { label: "메뉴 항목", href: "/notice/menu-1", icon: Square },
       { label: "메뉴 항목", href: "/notice/menu-2", icon: Square },
     ],

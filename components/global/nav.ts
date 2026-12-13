@@ -12,6 +12,7 @@ import {
   MessageSquareText,
   Settings,
   Square,
+  UserCog,
   type LucideIcon,
 } from "lucide-react";
 
@@ -44,7 +45,7 @@ export const navSections: NavSection[] = [
     items: [
       { label: "대시보드", href: "/delivery/dashboard", icon: Bike },
       { label: "리뷰관리", href: "/delivery/reviews", icon: MessageSquareText },
-      { label: "메뉴 항목", href: "/delivery/menu-1", icon: Square },
+      { label: "계정관리", href: "/delivery/menu-1", icon: UserCog },
     ],
   },
   {
